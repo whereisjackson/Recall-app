@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Recall">
+<meta name="theme-color" content="#0e0f12">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<title>Recall</title>
+<meta name="claude:search" content="Recall is a dark-mode personal memory-training app that combines a journal, a day planner and brain games. You log daily moments, take quizzes on your own past entries, review flashcards, and earn XP across four RPG-style stats. It works like a gamified habit tracker and bullet journal in one.">
+
+<style>
+:root{
+  --bg:#0e0f12;--card:#17191e;--card2:#1e2128;--line:#262a32;--text:#e8e9ec;--muted:#8b90a0;
+  --accent:#7c9cff;--gold:#f5c451;--danger:#ff6b6b;--ok:#4fd1a5;
+  --memory:#7c9cff;--mind:#b48cff;--discipline:#4fd1a5;--reflection:#ffb86b;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
+body{padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 96px);max-width:560px;margin:0 auto}
+h1{font-size:28px;margin:4px 0 2px;letter-spacing:-.5px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:22px 4px 8px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+h3{margin:0 0 12px;font-size:19px}
+.muted{color:var(--muted)}.small{font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+.row{display:flex;align-items:center;gap:12px;padding:10px 2px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:none}
+.row .grow{flex:1;min-width:0}
+.row .title{overflow-wrap:anywhere}
+.row .sub{font-size:13px;color:var(--muted);margin-top:2px}
+.row.done .title{text-decoration:line-through;color:var(--muted)}
+.check{width:26px;height:26px;border-radius:50%;border:2px solid #4a4f5c;background:none;flex:none;padding:0;position:relative}
+.check.on{background:var(--ok);border-color:var(--ok)}
+.check.on::after{content:"";position:absolute;left:7px;top:3px;width:6px;height:12px;border:solid #0e0f12;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.star{color:var(--gold)}
+.tag{font-size:11px;padding:1px 6px;border-radius:6px;background:var(--card2);color:var(--muted);vertical-align:2px}
+.pill{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--card2);color:var(--muted);white-space:nowrap;letter-spacing:0;text-transform:none}
+input,textarea,select{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:12px;font:inherit;font-size:16px;outline:none;-webkit-appearance:none;appearance:none}
+input:focus,textarea:focus,select:focus{border-color:var(--accent)}
+textarea{min-height:110px;resize:vertical}
+input[type=date],input[type=time]{min-height:46px}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 0}
+label>input,label>textarea,label>select{margin-top:4px}
+button{font:inherit;color:var(--text);background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:11px 14px;cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#0b0d14;font-weight:600}
+button.danger{color:var(--danger)}
+button.ghost{background:none;border:none;color:var(--muted);width:100%;margin-top:6px}
+button.mini{padding:6px 10px;font-size:13px;border-radius:9px}
+button.link{background:none;border:none;color:var(--accent);padding:0;font-size:13px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.btns button{flex:1}
+.addbar{display:flex;gap:8px}.addbar input{flex:1}.addbar button{flex:none}
+.two{display:flex;gap:10px}.two>*{flex:1;min-width:0}
+.seg{display:flex;background:var(--card2);border-radius:12px;padding:3px;margin:6px 0 4px}
+.seg label,.seg button{flex:1;margin:0;text-align:center}
+.seg input{display:none}
+.seg span,.seg button{display:block;padding:8px 4px;border-radius:9px;color:var(--muted);font-size:14px;background:none;border:none;width:100%}
+.seg input:checked+span,.seg button.on{background:var(--card);color:var(--text);font-weight:600}
+.toggle{display:flex;align-items:center;gap:10px;color:var(--text);font-size:15px;margin:14px 0}
+.toggle input{width:22px;height:22px;accent-color:var(--gold);-webkit-appearance:checkbox;appearance:checkbox}
+.lv{display:flex;align-items:center;gap:12px}
+.badge{width:54px;height:54px;border-radius:14px;background:linear-gradient(135deg,#7c9cff,#b48cff);display:flex;align-items:center;justify-content:center;font-weight:800;color:#0b0d14;font-size:18px;flex:none}
+.lv .grow{flex:1}
+.lvtitle{font-weight:700;font-size:17px}
+.streak{font-weight:700;font-size:17px;text-align:right}
+.bar{height:8px;background:var(--card2);border-radius:9px;overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#7c9cff,#b48cff);border-radius:9px;transition:width .4s}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin-top:14px}
+.stat .sname{font-size:13px;display:flex;justify-content:space-between}
+.stat .bar{height:5px;margin-top:5px}
+.quest{display:flex;align-items:center;gap:10px;padding:6px 0}
+.quest .dot{width:20px;height:20px;border-radius:50%;border:2px solid #4a4f5c;flex:none}
+.quest.ok .dot{background:var(--ok);border-color:var(--ok)}
+.quest.ok span{color:var(--muted);text-decoration:line-through}
+.quest button{margin-left:auto}
+.banner{background:rgba(124,156,255,.1);border:1px solid rgba(124,156,255,.3);border-radius:14px;padding:12px;font-size:14px;margin-bottom:10px}
+.banner.warn{background:rgba(255,184,107,.08);border-color:rgba(255,184,107,.3)}
+.empty{color:var(--muted);font-size:14px;padding:6px 2px}
+.daylabel{font-size:13px;color:var(--muted);margin:12px 2px 0;font-weight:600}
+.moment{background:var(--card2);border-radius:12px;padding:10px 12px;margin:6px 0}
+.moment .d{color:var(--muted);font-size:14px;margin-top:2px}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+summary{font-weight:600;list-style:none;cursor:pointer}summary::-webkit-details-marker{display:none}
+.pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.mpair{margin-bottom:10px}.mpair input:first-child{border-radius:12px 12px 4px 4px}.mpair input:last-child{border-radius:4px 4px 12px 12px;margin-top:2px;font-size:15px}
+.tile{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+.tile .ti{width:44px;height:44px;border-radius:12px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:20px;flex:none;font-weight:700}
+.tile .grow{flex:1;min-width:0}.tile .chev{color:var(--muted);font-size:22px}
+.back{background:none;border:none;color:var(--accent);padding:4px 0;font-size:16px;margin-bottom:4px}
+.cirow{display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:15px}.cirow button{margin-left:auto}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:14px}
+.opt.right{border-color:var(--ok);background:rgba(79,209,165,.12)}.opt.wrong{border-color:var(--danger);background:rgba(255,107,107,.1)}
+.hit{color:var(--ok);font-weight:600}
+.gamehead{display:flex;justify-content:space-between;font-size:20px;font-weight:700;margin:10px 4px}
+.prob{font-size:34px;font-weight:700;text-align:center;padding:28px 8px;letter-spacing:1px;overflow-wrap:anywhere}
+.prob.small{font-size:24px}
+.grid{display:grid;gap:8px;margin:14px 0}
+.grid button{aspect-ratio:1;padding:0;border-radius:12px;background:var(--card2)}
+.grid button.lit{background:var(--accent);border-color:var(--accent)}
+.grid button.found{background:var(--ok);border-color:var(--ok)}
+.grid button.bad{background:var(--danger);border-color:var(--danger)}
+#pad{height:52vh;border-radius:20px;display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:26px;font-weight:700;user-select:none;-webkit-user-select:none;touch-action:manipulation;margin-top:12px;text-align:center;padding:10px}
+#pad.wait{background:#3a1d22;color:#ffb3b3}#pad.go{background:#1d5c45;color:#d6ffef}#pad.result,#pad.early{background:var(--card2)}
+.fb-ok{color:var(--ok)}.fb-bad{color:var(--danger)}
+.badges{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bdg{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.bdg .bi{font-size:30px}.bdg.locked{opacity:.38}
+.bdg b{display:block;margin-top:4px;font-size:14px}.bdg div{font-size:12px;color:var(--muted)}
+.chart{display:flex;align-items:flex-end;gap:3px;height:70px;margin-top:8px}
+.chart i{flex:1;background:var(--accent);border-radius:3px 3px 0 0;min-height:2px;opacity:.85}
+.chart i.none{background:var(--card2)}
+.axis{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px}
+.hscroll{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px 10px;padding:0 16px 4px;scroll-padding-inline:16px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.hscroll::-webkit-scrollbar{display:none}
+.chip{flex:none;width:148px;scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;text-align:left;display:flex;flex-direction:column;gap:3px}
+.chip .cd{font-size:12px;color:var(--accent);font-weight:600}
+.chip .ct{font-size:14px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.chip .cs{font-size:12px;color:var(--muted)}
+.chip.more{justify-content:center;align-items:center;color:var(--accent);width:96px}
+.hwrap{position:relative}
+.hnext{position:absolute;right:-16px;top:0;bottom:14px;width:56px;border:none;border-radius:0;padding:0 10px 0 0;background:linear-gradient(90deg,rgba(14,15,18,0),var(--bg) 60%);color:var(--accent);font-size:30px;font-weight:700;display:flex;align-items:center;justify-content:flex-end;transition:opacity .25s}
+.hnext span{animation:pulse 1.1s ease-in-out infinite}
+.hnext.gone{opacity:0;pointer-events:none}
+.pulse{animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:translateX(0)}50%{opacity:.25;transform:translateX(4px)}}
+@media (prefers-reduced-motion:reduce){.hnext span,.pulse{animation:none}}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(14,15,18,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;padding:6px 2px calc(env(safe-area-inset-bottom) + 6px);z-index:5}
+nav button{flex:1;background:none;border:none;color:var(--muted);font-size:10.5px;padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative}
+nav button .ic{font-size:20px;line-height:1}
+nav button.on{color:var(--text)}
+nav .count{position:absolute;top:1px;left:56%;background:var(--accent);color:#0b0d14;font-size:10px;font-weight:700;border-radius:99px;padding:0 5px}
+#sheetWrap{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:10;align-items:flex-end;justify-content:center}
+#sheetWrap.open{display:flex}
+#sheet{background:var(--card);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom) + 16px);border-top:1px solid var(--line)}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);transform:translate(-50%,-160%);background:var(--card2);border:1px solid var(--line);padding:10px 16px;border-radius:99px;font-weight:600;font-size:14px;transition:transform .3s;z-index:20;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+#toast.show{transform:translate(-50%,0)}
+.fab{position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom) + 78px);width:54px;height:54px;border-radius:50%;background:var(--accent);color:#0b0d14;border:none;font-size:30px;line-height:1;box-shadow:0 6px 20px rgba(0,0,0,.4);z-index:4;padding:0}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<button class="fab" data-act="newItem" aria-label="New planner item">+</button>
+<nav id="nav"></nav>
+<div id="sheetWrap" data-act="sheetBg"><div id="sheet"></div></div>
+<div id="toast"></div>
+<input type="file" id="restoreInput" accept="application/json,.json" hidden>
+
+<script>
+'use strict';
+/* =====================================================================
+   STORAGE — IndexedDB on the phone, localStorage fallback, memory last
+   ===================================================================== */
+const DB_NAME = 'recall', STORE = 'kv';
+let dbp = null;
+function idb() {
+  if (!dbp) dbp = new Promise((res, rej) => {
+    const r = indexedDB.open(DB_NAME, 1);
+    r.onupgradeneeded = () => r.result.createObjectStore(STORE);
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+  return dbp;
+}
+async function dbGet(k) {
+  try {
+    const db = await idb();
+    return await new Promise((res, rej) => { const q = db.transaction(STORE).objectStore(STORE).get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+  } catch (e) { try { const v = localStorage.getItem(DB_NAME + ':' + k); return v ? JSON.parse(v) : undefined; } catch (_) { return undefined; } }
+}
+async function dbSet(k, v) {
+  try {
+    const db = await idb();
+    await new Promise((res, rej) => { const tx = db.transaction(STORE, 'readwrite'); tx.objectStore(STORE).put(v, k); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+  } catch (e) { try { localStorage.setItem(DB_NAME + ':' + k, JSON.stringify(v)); } catch (_) {} }
+}
+
+/* =====================================================================
+   STATE
+   ===================================================================== */
+const STATS = [
+  { k: 'memory', name: 'Memory', c: 'var(--memory)' },
+  { k: 'mind', name: 'Mind', c: 'var(--mind)' },
+  { k: 'discipline', name: 'Discipline', c: 'var(--discipline)' },
+  { k: 'reflection', name: 'Reflection', c: 'var(--reflection)' },
+];
+function defaultState() {
+  return {
+    schema: 2, createdAt: new Date().toISOString(),
+    items: [], grab: [], inbox: [], journal: {},
+    people: [], places: [], cards: [],
+    quiz: { history: [], perfect: 0 },
+    games: {}, checkins: {}, weekly: {}, challenges: {}, badges: {}, skips: {},
+    daily: {}, counts: {},
+    xp: { memory: 0, mind: 0, discipline: 0, reflection: 0 },
+    bonus: {}, log: [], lastBackup: null,
+  };
+}
+function normalize(s) {
+  const d = defaultState(), out = Object.assign(d, s || {});
+  out.xp = Object.assign(defaultState().xp, (s && s.xp) || {});
+  for (const k of ['items', 'grab', 'inbox', 'log', 'people', 'places', 'cards'])
+    if (!Array.isArray(out[k])) out[k] = [];
+  for (const k of ['journal', 'bonus', 'games', 'checkins', 'weekly', 'challenges', 'badges', 'skips', 'daily', 'counts'])
+    if (!out[k] || typeof out[k] !== 'object' || Array.isArray(out[k])) out[k] = {};
+  if (!out.quiz || typeof out.quiz !== 'object') out.quiz = { history: [], perfect: 0 };
+  if (!Array.isArray(out.quiz.history)) out.quiz.history = [];
+  out.quiz.perfect = out.quiz.perfect || 0;
+  // rebuild counts if missing (older backups)
+  if (!Object.keys(out.counts).length && out.log.length) out.log.forEach(l => { out.counts[l.type] = (out.counts[l.type] || 0) + 1; });
+  out.schema = 2;
+  return out;
+}
+let state = defaultState();
+const ui = {
+  tab: 'today', jtab: 'morning', showDone: false, editMorning: false, editEvening: false, editCheckin: false, editReview: false,
+  train: 'home', more: 'home', quiz: null, game: null, cards: null, showFound: false, q: '', pq: '',
+};
+let saving = Promise.resolve();
+function save() { saving = saving.then(() => dbSet('state', state)); return saving; }
+function log(type, data) {
+  state.log.push({ at: new Date().toISOString(), type, data: data === undefined ? null : data });
+  state.counts[type] = (state.counts[type] || 0) + 1;
+}
+const cnt = t => state.counts[t] || 0;
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const dly = () => { const t = dkey(); return state.daily[t] || (state.daily[t] = {}); };
+
+/* =====================================================================
+   DATES & HELPERS
+   ===================================================================== */
+const pad = n => String(n).padStart(2, '0');
+const dkey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parseKey = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (k, n) => { const d = parseKey(k); d.setDate(d.getDate() + n); return dkey(d); };
+const daysBetween = (a, b) => Math.round((parseKey(b) - parseKey(a)) / 86400000);
+const atDay = iso => dkey(new Date(iso));
+const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const fmtDay = k => { const d = parseKey(k); return `${DOW[d.getDay()]}, ${MON[d.getMonth()]} ${d.getDate()}`; };
+const fmtShort = k => { const d = parseKey(k); return `${MON[d.getMonth()]} ${d.getDate()}`; };
+function relDay(k) {
+  const n = daysBetween(dkey(), k);
+  if (n === 0) return 'Today'; if (n === 1) return 'Tomorrow'; if (n === -1) return 'Yesterday';
+  return fmtDay(k);
+}
+function countdown(k) {
+  const n = daysBetween(dkey(), k);
+  if (n === 0) return 'today'; if (n === 1) return 'tomorrow';
+  if (n < 0) return `${-n} day${n === -1 ? '' : 's'} ago`;
+  if (n < 60) return `in ${n} days`;
+  return `in ${Math.round(n / 7)} weeks`;
+}
+function ago(iso) {
+  const m = Math.round((Date.now() - new Date(iso)) / 60000);
+  if (m < 1) return 'just now'; if (m < 60) return `${m} min ago`;
+  const h = Math.round(m / 60); if (h < 24) return `${h} hr ago`;
+  const d = Math.round(h / 24); return d === 1 ? 'yesterday' : `${d} days ago`;
+}
+function fmtTime(t) {
+  if (!t) return ''; const [h, m] = t.split(':').map(Number);
+  return `${((h + 11) % 12) + 1}:${pad(m)} ${h < 12 ? 'AM' : 'PM'}`;
+}
+const clock = iso => { const d = new Date(iso); return fmtTime(`${pad(d.getHours())}:${pad(d.getMinutes())}`); };
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const weekKey = k => { const d = parseKey(k); return addDays(k, -((d.getDay() + 6) % 7)); };
+const weekDays = wk => [0, 1, 2, 3, 4, 5, 6].map(i => addDays(wk, i));
+const inWeek = (iso, wk) => { const k = atDay(iso); return k >= wk && k <= addDays(wk, 6); };
+const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick1 = a => a[Math.floor(Math.random() * a.length)];
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const mean = a => a.reduce((x, y) => x + y, 0) / (a.length || 1);
+const pct = x => Math.round(x * 100) + '%';
+
+/* =====================================================================
+   XP / LEVELS / STREAK / QUESTS / CHALLENGES / BADGES
+   ===================================================================== */
+const TITLES = [[1, 'Novice'], [3, 'Apprentice'], [6, 'Adept'], [10, 'Journeyman'], [15, 'Expert'], [20, 'Master'], [30, 'Legend']];
+const level = (xp, base) => Math.floor(Math.sqrt(xp / base)) + 1;
+const levelFloor = (L, base) => base * (L - 1) ** 2;
+const OVERALL_BASE = 60, STAT_BASE = 20;
+const totalXP = () => STATS.reduce((a, s) => a + (state.xp[s.k] || 0), 0);
+const titleFor = L => TITLES.filter(t => L >= t[0]).pop()[1];
+const statOf = k => STATS.find(s => s.k === k);
+function addXP(stat, amt, why) {
+  const before = level(totalXP(), OVERALL_BASE), sBefore = level(state.xp[stat], STAT_BASE);
+  state.xp[stat] += amt;
+  log('xp', { stat, amt, why });
+  const after = level(totalXP(), OVERALL_BASE), sAfter = level(state.xp[stat], STAT_BASE);
+  if (after > before) toast(`⬆️ Level ${after}: ${titleFor(after)}!`, 2600);
+  else if (sAfter > sBefore) toast(`⬆️ ${statOf(stat).name} level ${sAfter}!`, 2200);
+  else toast(`+${amt} ${statOf(stat).name}`);
+}
+const jday = k => state.journal[k] || (state.journal[k] = {});
+const hasJ = k => { const j = state.journal[k]; return !!(j && (j.morning || j.evening)); };
+function streak() {
+  const keys = Object.keys(state.journal).filter(hasJ).sort();
+  if (!keys.length) return 0;
+  const first = keys[0];
+  let k = dkey(), count = 0, miss = 0;
+  if (!hasJ(k)) k = addDays(k, -1);
+  while (k >= first) {
+    if (hasJ(k)) { count++; miss = 0; } else { miss++; if (miss >= 2) break; }
+    k = addDays(k, -1);
+  }
+  return count;
+}
+const quizToday = () => state.quiz.history.some(h => atDay(h.at) === dkey());
+const gameToday = () => Object.values(state.games).some(a => a.some(g => atDay(g.at) === dkey()));
+function quests() {
+  const t = dkey(), j = state.journal[t] || {};
+  return [
+    { k: 'morning', label: 'Morning recall', ok: !!j.morning },
+    { k: 'evening', label: 'Evening log', ok: !!j.evening },
+    { k: 'quiz', label: 'Memory quiz', ok: quizToday() },
+    { k: 'game', label: 'Brain game', ok: gameToday() },
+    { k: 'task', label: 'Finish a task', ok: state.items.some(i => i.doneAt && atDay(i.doneAt) === t) },
+  ];
+}
+function checkBonus() {
+  const t = dkey();
+  if (state.bonus[t]) return;
+  if (quests().every(q => q.ok)) {
+    state.bonus[t] = true;
+    STATS.forEach(s => { state.xp[s.k] += 10; });
+    log('xp', { stat: 'all', amt: 10, why: 'daily quests complete' });
+    setTimeout(() => toast('🏆 All daily quests done! +10 every stat', 2600), 1000);
+  }
+}
+const CHALLENGES = [
+  { id: 'mr5', name: 'Morning recall on 5 days', stat: 'memory', goal: 5, count: wk => weekDays(wk).filter(k => (state.journal[k] || {}).morning).length },
+  { id: 'g6', name: 'Play 6 brain games', stat: 'mind', goal: 6, count: wk => Object.values(state.games).flat().filter(g => inWeek(g.at, wk)).length },
+  { id: 't10', name: 'Finish 10 tasks', stat: 'discipline', goal: 10, count: wk => state.items.filter(i => i.doneAt && inWeek(i.doneAt, wk)).length },
+  { id: 'ev5', name: 'Evening log on 5 days', stat: 'reflection', goal: 5, count: wk => weekDays(wk).filter(k => (state.journal[k] || {}).evening).length },
+  { id: 'q15', name: 'Answer 15 quiz questions', stat: 'memory', goal: 15, count: wk => state.quiz.history.filter(h => inWeek(h.at, wk)).length },
+  { id: 'ci5', name: 'Check in on 5 days', stat: 'reflection', goal: 5, count: wk => weekDays(wk).filter(k => state.checkins[k]).length },
+  { id: 'c30', name: 'Review 30 flashcards', stat: 'memory', goal: 30, count: wk => state.log.filter(l => l.type === 'card.review' && inWeek(l.at, wk)).length },
+  { id: 'gr7', name: 'Clear 7 grab-list items', stat: 'discipline', goal: 7, count: wk => state.log.filter(l => l.type === 'grab.done' && inWeek(l.at, wk)).length },
+];
+const challengeFor = wk => CHALLENGES[((Math.floor(daysBetween('2026-01-05', wk) / 7) % CHALLENGES.length) + CHALLENGES.length) % CHALLENGES.length];
+const BADGES = [
+  ['first_recall', '🌅', 'First recall', 'Saved a morning recall', () => Object.values(state.journal).some(j => j.morning)],
+  ['first_evening', '🌙', 'First log', 'Saved an evening log', () => Object.values(state.journal).some(j => j.evening)],
+  ['streak7', '🔥', 'On a roll', '7-day streak', () => streak() >= 7],
+  ['streak30', '☄️', 'Unbreakable', '30-day streak', () => streak() >= 30],
+  ['tasks25', '✅', 'Getting it done', 'Finished 25 tasks', () => state.items.filter(i => i.done).length >= 25 || cnt('item.done') >= 25],
+  ['tasks100', '🛠️', 'Machine', 'Finished 100 tasks', () => cnt('item.done') >= 100],
+  ['quiz50', '🧠', 'Sharp', 'Answered 50 quiz questions', () => state.quiz.history.length >= 50],
+  ['perfect', '🎯', 'Perfect round', 'Every quiz answer right in a round', () => state.quiz.perfect > 0],
+  ['games25', '🎮', 'Brain gamer', 'Played 25 brain games', () => Object.values(state.games).flat().length >= 25],
+  ['people10', '🤝', 'People person', 'Saved 10 people', () => state.people.length >= 10],
+  ['cards100', '🃏', 'Card shark', 'Reviewed 100 flashcards', () => cnt('card.review') >= 100],
+  ['weekly4', '🌹', 'Reflective', '4 weekly reviews', () => Object.values(state.weekly).filter(w => w.savedAt).length >= 4],
+  ['challenge', '🏅', 'Challenge accepted', 'Claimed a weekly challenge', () => Object.keys(state.challenges).length > 0],
+  ['level5', '⭐', 'Level 5', 'Reached level 5', () => level(totalXP(), OVERALL_BASE) >= 5],
+  ['level10', '🌟', 'Level 10', 'Reached level 10', () => level(totalXP(), OVERALL_BASE) >= 10],
+  ['backup', '💾', 'Safe keeper', 'Made a backup', () => !!state.lastBackup],
+];
+function checkBadges() {
+  BADGES.forEach(([id, ic, name, , test], i) => {
+    if (!state.badges[id] && test()) {
+      state.badges[id] = new Date().toISOString(); log('badge', { id });
+      setTimeout(() => toast(`${ic} Badge: ${name}`, 2400), 1400 + i * 50);
+    }
+  });
+}
+
+/* =====================================================================
+   REPEATING ITEMS
+   ===================================================================== */
+const REPEATS = { none: 'Does not repeat', daily: 'Every day', weekdays: 'Weekdays (Mon–Fri)', weekly: 'Every week', biweekly: 'Every 2 weeks', monthly: 'Every month' };
+function nextDate(k, rep) {
+  if (rep === 'daily') return addDays(k, 1);
+  if (rep === 'weekly') return addDays(k, 7);
+  if (rep === 'biweekly') return addDays(k, 14);
+  if (rep === 'weekdays') { let n = addDays(k, 1); while ([0, 6].includes(parseKey(n).getDay())) n = addDays(n, 1); return n; }
+  if (rep === 'monthly') {
+    const d = parseKey(k), day = d.getDate(), t = new Date(d.getFullYear(), d.getMonth() + 1, 1);
+    const last = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate();
+    t.setDate(Math.min(day, last)); return dkey(t);
+  }
+  return null;
+}
+function spawnNext(it) {
+  if (!it.repeat || it.repeat === 'none' || !it.date) return null;
+  const sid = it.seriesId || (it.seriesId = it.id);
+  let n = nextDate(it.date, it.repeat), guard = 0;
+  while (state.skips[sid + '|' + n] && guard++ < 400) n = nextDate(n, it.repeat);
+  if (state.items.some(x => x.seriesId === sid && x.date === n)) return null;
+  const copy = { id: uid(), title: it.title, kind: it.kind, date: n, time: it.time, important: it.important, notes: it.notes, repeat: it.repeat, seriesId: sid, done: false, createdAt: new Date().toISOString() };
+  state.items.push(copy); return copy;
+}
+function rollRepeats() {
+  const t = dkey(), heads = {};
+  state.items.forEach(i => { if (i.repeat && i.repeat !== 'none' && i.date) { const s = i.seriesId || (i.seriesId = i.id); if (!heads[s] || i.date > heads[s].date) heads[s] = i; } });
+  Object.values(heads).forEach(h => {
+    let cur = h, guard = 0;
+    while (cur && cur.date < t && (cur.kind === 'event' || cur.done) && guard++ < 400) cur = spawnNext(cur) || null;
+  });
+}
+
+/* =====================================================================
+   TOAST / SHEET / DIALOGS
+   ===================================================================== */
+let toastT = null;
+function toast(msg, ms = 1400) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), ms);
+}
+function openSheet(html) { document.getElementById('sheet').innerHTML = html; document.getElementById('sheetWrap').classList.add('open'); }
+function closeSheet() { document.getElementById('sheetWrap').classList.remove('open'); if (choiceResolve) { const r = choiceResolve; choiceResolve = null; r(null); } }
+let choiceResolve = null;
+function askChoice(title, msg, choices) {
+  return new Promise(res => {
+    openSheet(`<h3>${esc(title)}</h3>${msg ? `<div class="muted" style="margin-bottom:8px">${esc(msg)}</div>` : ''}
+      ${choices.map(c => `<button class="${c.cls || ''}" style="width:100%;margin-top:8px" data-act="choice" data-v="${esc(c.v)}">${esc(c.label)}</button>`).join('')}
+      <button class="ghost" data-act="closeSheet">Cancel</button>`);
+    choiceResolve = res;
+  });
+}
+const askConfirm = (title, msg, ok = 'OK', danger = false) => askChoice(title, msg, [{ v: 'yes', label: ok, cls: danger ? 'danger' : 'primary' }]).then(v => v === 'yes');
+
+/* =====================================================================
+   NAVIGATION / RENDER
+   ===================================================================== */
+const TABS = [
+  { k: 'today', ic: '◎', name: 'Today' },
+  { k: 'planner', ic: '▤', name: 'Plan' },
+  { k: 'journal', ic: '✎', name: 'Journal' },
+  { k: 'train', ic: '✦', name: 'Train' },
+  { k: 'inbox', ic: '⇣', name: 'Dump' },
+  { k: 'more', ic: '⋯', name: 'More' },
+];
+function go(t, sub) {
+  stopGame();
+  ui.tab = t;
+  if (t === 'train') { ui.train = sub || 'home'; ui.game = null; }
+  if (t === 'more') ui.more = sub || 'home';
+  render(); window.scrollTo(0, 0);
+}
+function goJournal(j) { ui.jtab = j; go('journal'); }
+function renderNav() {
+  document.getElementById('nav').innerHTML = TABS.map(t =>
+    `<button class="${ui.tab === t.k ? 'on' : ''}" data-act="tab" data-t="${t.k}"><span class="ic">${t.ic}</span>${t.name}${t.k === 'inbox' && state.inbox.length ? `<span class="count">${state.inbox.length}</span>` : ''}</button>`).join('');
+}
+function render() {
+  const views = { today: vToday, planner: vPlanner, journal: vJournal, train: vTrain, inbox: vInbox, more: vMore };
+  document.getElementById('app').innerHTML = views[ui.tab]();
+  document.querySelector('.fab').style.display = ui.tab === 'planner' ? '' : 'none';
+  renderNav();
+  afterRender();
+}
+async function commit() { rollRepeats(); checkBonus(); checkBadges(); await save(); render(); }
+
+/* =====================================================================
+   SHARED PIECES
+   ===================================================================== */
+function itemRow(it, o = {}) {
+  const sub = [o.date && it.date ? relDay(it.date) : '', it.time ? fmtTime(it.time) : '', o.countdown && it.date ? countdown(it.date) : '', it.repeat && it.repeat !== 'none' ? '↻ ' + it.repeat : ''].filter(Boolean).join(' · ');
+  return `<div class="row ${it.done ? 'done' : ''}">
+    <button class="check ${it.done ? 'on' : ''}" data-act="toggleItem" data-id="${it.id}" aria-label="Mark done"></button>
+    <div class="grow" data-act="editItem" data-id="${it.id}">
+      <div class="title">${it.important ? '<span class="star">★</span> ' : ''}${it.kind === 'event' ? '<span class="tag">event</span> ' : ''}${esc(it.title)}</div>
+      ${sub || it.notes ? `<div class="sub">${esc(sub)}${sub && it.notes ? ' · ' : ''}${it.notes ? '📝' : ''}</div>` : ''}
+    </div></div>`;
+}
+const byWhen = (a, b) => ((a.date || '9999') + (a.time || '99')).localeCompare((b.date || '9999') + (b.time || '99'));
+const card = inner => `<div class="card">${inner}</div>`;
+const empty = t => `<div class="empty">${t}</div>`;
+const importantList = () => state.items.filter(i => i.important && !i.done).sort(byWhen);
+const tile = (act, v, ic, title, sub, color) => `<button class="tile" data-act="${act}" data-v="${v}"><div class="ti" ${color ? `style="color:${color}"` : ''}>${ic}</div><div class="grow"><b>${title}</b><div class="muted small">${sub}</div></div><span class="chev">›</span></button>`;
+const backBtn = (act, v, label) => `<button class="back" data-act="${act}" data-v="${v}">‹ ${label}</button>`;
+function scale(name, label, v) {
+  return `<label>${label}</label><div class="seg">${[1, 2, 3, 4, 5].map(n => `<label><input type="radio" name="${name}" value="${n}" ${Number(v) === n ? 'checked' : ''}><span>${n}</span></label>`).join('')}</div>`;
+}
+
+/* =====================================================================
+   TODAY
+   ===================================================================== */
+function vToday() {
+  const t = dkey(), h = new Date().getHours();
+  const greet = h < 5 ? 'Late night' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  const tot = totalXP(), L = level(tot, OVERALL_BASE), lo = levelFloor(L, OVERALL_BASE), hi = levelFloor(L + 1, OVERALL_BASE);
+  const qs = quests();
+  const imp = importantList().slice(0, 3);
+  const todays = state.items.filter(i => i.date === t).sort(byWhen);
+  const overdue = state.items.filter(i => i.date && i.date < t && !i.done && i.kind === 'task').sort(byWhen);
+  const soon = state.items.filter(i => i.date > t && i.date <= addDays(t, 14) && !i.done).sort(byWhen);
+  let standalone = false; try { standalone = window.navigator.standalone || matchMedia('(display-mode: standalone)').matches; } catch (e) {}
+  const daysSinceBackup = state.lastBackup ? daysBetween(atDay(state.lastBackup), t) : null;
+  const backupDue = state.log.length > 8 && !state.sample && (daysSinceBackup === null || daysSinceBackup >= 7);
+  const wk = weekKey(t), dow = parseKey(t).getDay(), reviewed = state.weekly[wk] && state.weekly[wk].savedAt;
+  const reviewOpen = (dow === 0 || dow >= 5) && !reviewed;
+  const due = state.cards.filter(c => c.due <= t).length;
+  const ch = challengeFor(wk), chn = ch.count(wk), claimable = chn >= ch.goal && !state.challenges[wk];
+  const ci = state.checkins[t];
+  const link = (v, ic, label, pill, hot) => `<div class="row" data-act="open" data-v="${v}" style="cursor:pointer"><span style="width:24px;text-align:center">${ic}</span><div class="grow">${label}</div>${pill ? `<span class="pill" ${hot ? 'style="background:rgba(124,156,255,.18);color:var(--accent)"' : ''}>${pill}</span>` : ''}<span class="muted">›</span></div>`;
+  return `
+  <div class="muted small">${fmtDay(t)}</div>
+  <h1>${greet}</h1>
+  ${!standalone ? `<div class="banner">📲 <b>Install it:</b> in Safari tap Share → <b>Add to Home Screen</b>, then always open Recall from that icon.</div>` : ''}
+  ${state.sample ? `<div class="banner warn">🧪 Sample data loaded for testing. Erase it in More → Testing before real use.</div>` : ''}
+  <div class="card">
+    <div class="lv"><div class="badge">${L}</div>
+      <div class="grow"><div class="lvtitle">${titleFor(L)}</div><div class="muted small">${tot} XP · ${hi - tot} to level ${L + 1}</div></div>
+      <div class="streak">🔥 ${streak()}<div class="muted small" style="font-weight:400">streak</div></div></div>
+    <div class="bar"><i style="width:${Math.min(100, ((tot - lo) / (hi - lo)) * 100)}%"></i></div>
+    <div class="stats">${STATS.map(s => {
+      const x = state.xp[s.k], l = level(x, STAT_BASE), a = levelFloor(l, STAT_BASE), b = levelFloor(l + 1, STAT_BASE);
+      return `<div class="stat"><div class="sname"><span style="color:${s.c}">${s.name}</span><b>${l}</b></div><div class="bar"><i style="width:${((x - a) / (b - a)) * 100}%;background:${s.c}"></i></div></div>`;
+    }).join('')}</div>
+  </div>
+  <h2>Daily <span class="pill">${qs.filter(q => q.ok).length}/${qs.length} quests</span></h2>
+  ${card(qs.map(q => `<div class="quest ${q.ok ? 'ok' : ''}"><div class="dot"></div><span>${q.label}</span>${q.ok ? '' : `<button class="mini" data-act="quest" data-v="${q.k}">Go</button>`}</div>`).join('') +
+    `<div class="quest ${ci ? 'ok' : ''}" style="border-top:1px solid var(--line);margin-top:4px;padding-top:10px"><div class="dot"></div><span>Check-in</span>${ci ? `<span class="muted small" style="margin-left:auto;text-decoration:none">😴 ${ci.sleep != null ? ci.sleep + 'h' : '–'} · 🎯 ${ci.focus || '–'}/5</span>` : ''}<button class="mini" ${ci ? '' : 'style="margin-left:auto"'} data-act="open" data-v="checkin">${ci ? 'Edit' : 'Go'}</button></div>`)}
+  ${imp.length ? `<h2>★ Important</h2>${card(imp.map(i => itemRow(i, { date: true, countdown: true })).join(''))}` : ''}
+  <h2>Today <button class="link" data-act="newItemDate" data-v="${t}">+ Add</button></h2>
+  ${card((overdue.length ? `<div class="daylabel" style="color:var(--danger);margin-top:0">Overdue</div>` + overdue.map(i => itemRow(i, { date: true })).join('') : '') +
+    (todays.length ? todays.map(i => itemRow(i)).join('') : empty('Nothing on today’s plan.')))}
+  <h2>Coming up <button class="link ${soon.length > 2 ? 'pulse' : ''}" data-act="open" data-v="upcoming">See all ›</button></h2>
+  ${soon.length ? `<div class="hwrap"><div class="hscroll" id="upScroll">${soon.slice(0, 12).map(i => `<button class="chip" data-act="editItem" data-id="${i.id}">
+      <span class="cd">${daysBetween(t, i.date) === 1 ? 'Tomorrow' : DOW[parseKey(i.date).getDay()] + ' ' + fmtShort(i.date)}</span>
+      <span class="ct">${i.important ? '<span class="star">★</span> ' : ''}${esc(i.title)}</span>
+      <span class="cs">${i.time ? fmtTime(i.time) : (i.kind === 'event' ? 'Event' : 'Task')}${i.repeat && i.repeat !== 'none' ? ' · ↻' : ''}</span></button>`).join('')}
+      <button class="chip more" data-act="open" data-v="upcoming">See all ›</button></div><button class="hnext" data-act="hnext" aria-label="Scroll to see more"><span>›</span></button></div>` : card(empty('Nothing in the next 2 weeks.'))}
+  <h2>Grab list</h2>
+  <div class="card">
+    <form data-form="grab" class="addbar"><input name="text" placeholder="Don't forget to bring…" autocomplete="off"><button class="primary">Add</button></form>
+    ${state.grab.length ? state.grab.map(grabRow).join('') : ''}
+    ${state.grab.some(g => g.done) ? `<button class="link" data-act="clearGrab" style="margin-top:8px">Clear checked items</button>` : ''}
+  </div>
+  <h2>More for today</h2>
+  ${card(
+    link('challenge', '🏅', 'Weekly challenge', claimable ? 'Claim +50' : state.challenges[wk] ? '✓ done' : `${chn}/${ch.goal}`, claimable) +
+    link('dump', '⇣', 'Brain dump', state.inbox.length ? `${state.inbox.length} to sort` : '', state.inbox.length) +
+    link('cards', '🃏', 'Flashcards', due ? `${due} due` : '', due) +
+    link('review', '🌹', 'Weekly review', reviewed ? '✓ done' : reviewOpen ? 'open' : '', reviewOpen) +
+    (backupDue ? link('backup', '💾', 'Backup', daysSinceBackup === null ? 'none yet' : `${daysSinceBackup}d ago`, true) : ''))}`;
+}
+function grabRow(g) {
+  return `<div class="row ${g.done ? 'done' : ''}"><button class="check ${g.done ? 'on' : ''}" data-act="toggleGrab" data-id="${g.id}" aria-label="Grabbed"></button>
+    <div class="grow"><div class="title">${esc(g.text)}</div></div><button class="mini" data-act="delGrab" data-id="${g.id}" aria-label="Delete">✕</button></div>`;
+}
+function checkinSheet() {
+  const c = state.checkins[dkey()];
+  openSheet(`<h3>Daily check-in</h3>` + checkinForm(c));
+}
+function checkinForm(c) {
+  return (`<form data-form="checkin">
+    <div class="two"><label>Hours slept<input name="sleep" type="number" step="0.5" min="0" max="16" inputmode="decimal" placeholder="7.5" value="${c && c.sleep != null ? esc(c.sleep) : ''}"></label>
+    <div><label>Meds today?</label><div class="seg"><label><input type="radio" name="meds" value="1" ${!c || c.meds ? 'checked' : ''}><span>Yes</span></label><label><input type="radio" name="meds" value="0" ${c && !c.meds ? 'checked' : ''}><span>No</span></label></div></div></div>
+    ${scale('focus', 'Focus (1 foggy → 5 locked in)', c && c.focus)}${scale('mood', 'Mood', c && c.mood)}
+    <div class="btns"><button class="primary">Save check-in</button></div><button type="button" class="ghost" data-act="closeSheet">Cancel</button></form>`);
+}
+function challengeCard() {
+  const wk = weekKey(dkey()), ch = challengeFor(wk), n = ch.count(wk), claimed = state.challenges[wk], s = statOf(ch.stat);
+  return card(`<div style="display:flex;justify-content:space-between;gap:8px"><b>${ch.name}</b><span class="pill">${Math.min(n, ch.goal)}/${ch.goal}</span></div>
+    <div class="muted small" style="margin-top:2px">+50 <span style="color:${s.c}">${s.name}</span> · ends ${fmtDay(addDays(wk, 6))}</div>
+    <div class="bar"><i style="width:${Math.min(100, (n / ch.goal) * 100)}%;background:${s.c}"></i></div>
+    ${claimed ? '<div class="small" style="margin-top:8px;color:var(--ok)">✓ Claimed. New challenge Monday.</div>' : n >= ch.goal ? '<div class="btns"><button class="primary" data-act="claim">Claim +50</button></div>' : ''}`);
+}
+
+/* =====================================================================
+   PLANNER
+   ===================================================================== */
+function vPlanner() {
+  const t = dkey(), until = addDays(t, 14);
+  const open = state.items.filter(i => ui.showDone || !i.done);
+  const pinned = i => i.important && !i.done;
+  const imp = importantList();
+  const overdue = open.filter(i => i.date && i.date < t && !i.done && i.kind === 'task').sort(byWhen);
+  const upcoming = open.filter(i => i.date && i.date >= t && i.date <= until).sort(byWhen);
+  const later = open.filter(i => i.date && i.date > until && !pinned(i)).sort(byWhen);
+  const someday = open.filter(i => !i.date && !pinned(i));
+  const past = ui.showDone ? open.filter(i => i.date && i.date < t && (i.done || i.kind === 'event')).sort(byWhen).reverse().slice(0, 30) : [];
+  const groups = {};
+  upcoming.forEach(i => (groups[i.date] = groups[i.date] || []).push(i));
+  const days = [];
+  for (let k = t; k <= until; k = addDays(k, 1)) if (groups[k] || k === t || k === addDays(t, 1)) days.push(k);
+  return `
+  <h1>Planner</h1>
+  <div class="muted small">Tap an item to edit. ★ items stay pinned no matter how far out.</div>
+  <h2>★ Important</h2>
+  ${card(imp.length ? imp.map(i => itemRow(i, { date: true, countdown: true })).join('') : empty('Star anything important and it shows here with a countdown.'))}
+  ${overdue.length ? `<h2 style="color:var(--danger)">Overdue</h2>${card(overdue.map(i => itemRow(i, { date: true })).join(''))}` : ''}
+  <h2>Coming up · next 2 weeks</h2>
+  <div class="card">${days.map((k, n) => `<div class="daylabel" ${n === 0 ? 'style="margin-top:0"' : ''}>${relDay(k)}${daysBetween(t, k) <= 1 ? ' · ' + fmtDay(k) : ''}</div>
+    ${groups[k] ? groups[k].map(i => itemRow(i)).join('') : empty('Nothing yet.')}`).join('')}
+  </div>
+  ${later.length ? `<h2>Later</h2>${card(later.map(i => itemRow(i, { date: true, countdown: true })).join(''))}` : ''}
+  ${someday.length ? `<h2>No date</h2>${card(someday.map(i => itemRow(i)).join(''))}` : ''}
+  ${past.length ? `<h2>Past</h2>${card(past.map(i => itemRow(i, { date: true })).join(''))}` : ''}
+  <button class="ghost" data-act="toggleDone">${ui.showDone ? 'Hide' : 'Show'} completed & past</button>`;
+}
+function openItem(id, preset = {}) {
+  const it = id ? state.items.find(x => x.id === id) : Object.assign({ id: '', title: '', kind: 'task', date: dkey(), time: '', important: false, notes: '', repeat: 'none' }, preset);
+  if (!it) return;
+  openSheet(`<form data-form="item">
+    <input type="hidden" name="id" value="${esc(it.id)}"><input type="hidden" name="inboxId" value="${esc(preset.inboxId || '')}">
+    <h3>${id ? 'Edit item' : 'New item'}</h3>
+    <input name="title" placeholder="What is it?" value="${esc(it.title)}" required autocomplete="off">
+    <div class="seg" style="margin-top:10px">
+      <label><input type="radio" name="kind" value="task" ${it.kind !== 'event' ? 'checked' : ''}><span>Task</span></label>
+      <label><input type="radio" name="kind" value="event" ${it.kind === 'event' ? 'checked' : ''}><span>Event</span></label>
+    </div>
+    <div class="two"><label>Date<input type="date" name="date" value="${esc(it.date || '')}"></label><label>Time<input type="time" name="time" value="${esc(it.time || '')}"></label></div>
+    <div class="muted small" style="margin-top:4px">Leave the date empty for "no date".</div>
+    <label>Repeat<select name="repeat">${Object.entries(REPEATS).map(([k, v]) => `<option value="${k}" ${(it.repeat || 'none') === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+    <label class="toggle"><input type="checkbox" name="important" ${it.important ? 'checked' : ''}><span><span class="star">★</span> Important (always pinned)</span></label>
+    <textarea name="notes" placeholder="Notes (optional)" style="min-height:80px">${esc(it.notes || '')}</textarea>
+    <div class="btns"><button class="primary">Save</button>
+      ${id && it.date ? `<button type="button" data-act="ics" data-id="${it.id}">Add to Calendar</button>` : ''}</div>
+    ${id ? `<button type="button" class="ghost" style="color:var(--danger)" data-act="delItem" data-id="${it.id}">Delete</button>` : ''}
+    <button type="button" class="ghost" data-act="closeSheet">Cancel</button>
+  </form>`);
+}
+
+/* =====================================================================
+   JOURNAL
+   ===================================================================== */
+function vJournal() {
+  const seg = ['morning', 'evening', 'notes', 'history'].map(k =>
+    `<button class="${ui.jtab === k ? 'on' : ''}" data-act="jtab" data-v="${k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join('');
+  const views = { morning: jMorning, evening: jEvening, notes: jNotes, history: jHistory };
+  return `<h1>Journal</h1><div class="seg" style="margin:10px 0 12px">${seg}</div>${views[ui.jtab]()}`;
+}
+const momentsHTML = ms => (ms || []).map(m => `<div class="moment"><div>${esc(m.text)}</div>${m.detail ? `<div class="d">↳ ${esc(m.detail)}</div>` : ''}</div>`).join('');
+function jMorning() {
+  const t = dkey(), y = addDays(t, -1), j = state.journal[t] || {}, yj = state.journal[y] || {};
+  if (j.morning && !ui.editMorning) {
+    const target = yj.evening ? yj.evening.moments.map(m => m.text + ' ' + (m.detail || '')).join(' ') : '';
+    const sc = target ? kwScore(j.morning.text, target, 6) : null;
+    return `${card(`<div class="muted small">Your recall of yesterday · saved ${clock(j.morning.savedAt)}</div><div class="pre" style="margin-top:6px">${esc(j.morning.text)}</div>
+      <div class="btns"><button class="mini" data-act="editMorning">Edit</button></div>`)}
+      <h2>Compare: what you logged last night ${sc ? `<span class="pill">${sc.hit.length} key words matched</span>` : ''}</h2>
+      ${yj.evening ? card(momentsHTML(yj.evening.moments) + (sc && sc.hit.length ? `<div class="small muted" style="margin-top:8px">You remembered: <span class="hit">${sc.hit.map(esc).join(', ')}</span></div>` : '')) : card(empty('No evening log for yesterday. Once you log evenings, this is where you check what you remembered against what you wrote.'))}
+      ${(yj.notes || []).length ? `<h2>Yesterday’s notes</h2>${card(yj.notes.map(n => `<div class="moment pre">${esc(n.text)}</div>`).join(''))}` : ''}`;
+  }
+  return card(`<div style="font-weight:600">What happened yesterday?</div>
+    <div class="muted small" style="margin:4px 0 10px">Write it from memory before you look at anything: who you talked to, what you ate, one detail from work. Really try to pull it out. The effort is the workout.</div>
+    <form data-form="morning"><textarea name="text" placeholder="Yesterday I…" style="min-height:170px">${esc(j.morning ? j.morning.text : '')}</textarea>
+    <div class="btns"><button class="primary">Save & compare</button></div></form>`);
+}
+function jEvening() {
+  const t = dkey(), j = state.journal[t] || {};
+  if (j.evening && !ui.editEvening) {
+    return `${card(`<div class="muted small">Today’s moments · saved ${clock(j.evening.savedAt)}</div>${momentsHTML(j.evening.moments)}<div class="btns"><button class="mini" data-act="editEvening">Edit</button></div>`)}
+      <div class="muted small" style="padding:0 4px">Tomorrow morning you’ll recall today, then compare. These also become quiz questions later.</div>`;
+  }
+  const m = j.evening ? j.evening.moments : [];
+  const rows = [0, 1, 2, 3, 4].map(i => `<div class="mpair"><input name="m${i}" placeholder="Moment ${i + 1}${i > 2 ? ' (optional)' : ''}" value="${esc(m[i] ? m[i].text : '')}" autocomplete="off">
+    <input name="d${i}" placeholder="One detail: a name, sound, smell, number" value="${esc(m[i] ? m[i].detail : '')}" autocomplete="off"></div>`).join('');
+  return card(`<div style="font-weight:600">3 to 5 moments from today</div>
+    <div class="muted small" style="margin:4px 0 12px">Each with one specific detail. Details give you something to remember it by later.</div>
+    <form data-form="evening">${rows}<div class="btns"><button class="primary">Save evening log</button></div></form>`);
+}
+function jNotes() {
+  const notes = (state.journal[dkey()] || {}).notes || [];
+  return `${card(`<form data-form="note"><textarea name="text" placeholder="Free-write anything: thoughts, ideas, how today’s going…"></textarea><div class="btns"><button class="primary">Add note</button></div></form>`)}
+    <h2>Today’s notes</h2>
+    ${notes.length ? notes.slice().reverse().map(n => card(`<div class="muted small">${clock(n.at)}</div><div class="pre" style="margin-top:4px">${esc(n.text)}</div>`)).join('') : card(empty('No notes yet today.'))}`;
+}
+function jHistory() {
+  const days = Object.keys(state.journal).filter(k => { const j = state.journal[k]; return j.morning || j.evening || (j.notes && j.notes.length); }).sort().reverse();
+  if (!days.length) return card(empty('Your journal history builds up here.'));
+  return days.map(k => {
+    const j = state.journal[k], c = state.checkins[k];
+    return `<details><summary>${relDay(k)}${daysBetween(dkey(), k) >= -1 ? ' · ' + fmtDay(k) : ''} <span class="muted small" style="font-weight:400">${[j.morning ? 'recall' : '', j.evening ? 'moments' : '', j.notes && j.notes.length ? j.notes.length + ' note' + (j.notes.length > 1 ? 's' : '') : ''].filter(Boolean).join(' · ')}</span></summary>
+      ${c ? `<div class="small muted" style="margin-top:8px">😴 ${c.sleep || '–'}h · 💊 ${c.meds ? 'meds' : 'no meds'} · 🎯 ${c.focus || '–'}/5 · 🙂 ${c.mood || '–'}/5</div>` : ''}
+      ${j.evening ? `<div class="daylabel">Moments</div>${momentsHTML(j.evening.moments)}` : ''}
+      ${j.morning ? `<div class="daylabel">Morning recall (of the day before)</div><div class="moment pre">${esc(j.morning.text)}</div>` : ''}
+      ${j.notes && j.notes.length ? `<div class="daylabel">Notes</div>${j.notes.map(n => `<div class="moment pre">${esc(n.text)}</div>`).join('')}` : ''}
+    </details>`;
+  }).join('');
+}
+
+/* =====================================================================
+   KEYWORD MATCHING (for typed quiz answers)
+   ===================================================================== */
+const STOP = new Set(('the a an and or but to of in on at for with from by up out about into over after before then than that this these those it its is was were be been being am are i im me my mine we our you your he she they them his her their him us got get gets did do does done had has have just really very some any all also there here what when where who how which while again back off down still more most much many going went came come day today yesterday tonight morning night evening afternoon thing things stuff like kind sort lot lots bit little big good bad pretty got really maybe around through went made make makes can could would should will one two three first then them'.split(' ')));
+const words = s => String(s || '').toLowerCase().replace(/[’']/g, '').split(/[^a-z0-9]+/).filter(Boolean);
+const keywords = s => [...new Set(words(s).filter(w => !STOP.has(w) && (w.length >= 3 || /\d/.test(w))))];
+function lev(a, b) {
+  const m = a.length, n = b.length, d = Array.from({ length: m + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= n; j++) d[0][j] = j;
+  for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[m][n];
+}
+function wmatch(a, b) {
+  if (a === b) return true;
+  const s = a.length < b.length ? a : b, l = a.length < b.length ? b : a;
+  if (s.length >= 4 && l.startsWith(s)) return true;
+  if (s.length >= 4 && l.length - s.length <= 2 && l.startsWith(s.slice(0, -1))) return true;
+  if (s.length >= 5 && l.length - s.length <= 1 && lev(a, b) <= 1) return true;
+  return false;
+}
+function kwScore(answer, target, need) {
+  const aw = keywords(answer), tk = keywords(target);
+  if (!tk.length) return { score: 0, hit: [], all: tk };
+  const hit = tk.filter(t => aw.some(a => wmatch(a, t)));
+  return { score: Math.min(1, hit.length / Math.min(need, tk.length)), hit, all: tk };
+}
+
+/* =====================================================================
+   TRAIN (quiz, flashcards, games, people, where)
+   ===================================================================== */
+function vTrain() {
+  const v = ui.train;
+  if (v === 'quiz') return vQuiz();
+  if (v === 'cards') return vCards();
+  if (v === 'games') return vGames();
+  if (v === 'people') return vPeople();
+  if (v === 'where') return vWhere();
+  const t = dkey(), due = state.cards.filter(c => c.due <= t).length;
+  const qn = state.quiz.history.filter(h => atDay(h.at) === t).length;
+  const dg = GAMES[dailyGame()];
+  const active = state.places.filter(p => !p.found).length;
+  return `<h1>Train</h1><div class="muted small" style="margin-bottom:14px">Memory work and brain games. All of it earns XP.</div>
+    ${tile('train', 'quiz', '🧠', 'Memory quiz', qn ? `✓ ${qn} answered today. Go again any time.` : 'Questions about your own life, from your logs', 'var(--memory)')}
+    ${tile('train', 'games', '🎮', 'Brain games', `Today’s pick: ${dg.name}${gameToday() ? ' · ✓ played' : ''}`, 'var(--mind)')}
+    ${tile('train', 'cards', '🃏', 'Flashcards', state.cards.length ? `${due} due · ${state.cards.length} cards` : 'Study anything: code, test prep, facts', 'var(--memory)')}
+    ${tile('train', 'people', '🤝', 'People', state.people.length ? `${state.people.length} saved · they show up in quizzes` : 'Names + details so they stick', 'var(--reflection)')}
+    ${tile('train', 'where', '📍', 'Where I put it', active ? `${active} thing${active > 1 ? 's' : ''} logged` : 'Parking spot, tools, keys…', 'var(--discipline)')}`;
+}
+
+/* ---------- QUIZ ---------- */
+function dayPhrase(k, cap) {
+  const n = daysBetween(k, dkey());
+  const s = n === 1 ? 'yesterday' : `on ${fmtDay(k)} (${n} days ago)`;
+  return cap ? s[0].toUpperCase() + s.slice(1) + ',' : s;
+}
+function buildQuiz() {
+  const t = dkey();
+  const evDays = Object.keys(state.journal).filter(k => k < t && state.journal[k].evening && state.journal[k].evening.moments.length).sort();
+  const allMoments = evDays.flatMap(d => state.journal[d].evening.moments.map(m => ({ d, text: m.text })));
+  const INT = [1, 2, 3, 7, 14, 30, 60, 90, 180, 365];
+  let pickDays = evDays.filter(k => INT.includes(daysBetween(k, t)));
+  const others = shuffle(evDays.filter(k => !pickDays.includes(k)));
+  while (pickDays.length < 4 && others.length) pickDays.push(others.pop());
+  pickDays = shuffle(pickDays).slice(0, 4);
+  const qs = [];
+  const types = shuffle(['recall', 'detail', 'mc', 'recall']);
+  pickDays.forEach((k, i) => {
+    const ms = state.journal[k].evening.moments;
+    let type = types[i % types.length];
+    if (type === 'mc') {
+      const right = pick1(ms).text;
+      const wrong = shuffle([...new Set(allMoments.filter(m => m.d !== k && !ms.some(x => x.text === m.text)).map(m => m.text))]).slice(0, 3);
+      if (wrong.length === 3) { qs.push({ type: 'mc', date: k, prompt: `Which of these happened ${dayPhrase(k)}?`, options: shuffle([right, ...wrong]), answer: right }); return; }
+      type = 'recall';
+    }
+    if (type === 'detail') {
+      const withD = ms.filter(m => m.detail && keywords(m.detail).length);
+      if (withD.length) { const m = pick1(withD); qs.push({ type: 'detail', date: k, prompt: `${dayPhrase(k, true)} you logged “${m.text}”. What detail did you note?`, targets: [m.detail], reveal: [m] }); return; }
+      type = 'recall';
+    }
+    qs.push({ type: 'recall', date: k, prompt: `What’s one thing you did ${dayPhrase(k)}?`, targets: ms.map(m => m.text + ' ' + (m.detail || '')), reveal: ms });
+  });
+  const ppl = state.people.filter(p => keywords((p.context || '') + ' ' + (p.details || '')).length);
+  if (ppl.length) {
+    const p = pick1(ppl);
+    if (state.people.length >= 4 && Math.random() < 0.5) {
+      const clue = [p.context, p.details].filter(Boolean).join(' · ');
+      qs.push({ type: 'mc', src: 'people', prompt: `Who is this? “${clue}”`, options: shuffle([p.name, ...shuffle(state.people.filter(x => x !== p)).slice(0, 3).map(x => x.name)]), answer: p.name });
+    } else qs.push({ type: 'detail', src: 'people', prompt: `What do you remember about ${p.name}?`, targets: [(p.context || '') + ' ' + (p.details || '')], reveal: [{ text: p.name + (p.context ? ' · ' + p.context : ''), detail: p.details }] });
+  }
+  const wks = Object.keys(state.weekly).filter(w => state.weekly[w].rose && w < weekKey(t));
+  if (wks.length) {
+    const w = pick1(wks), r = Math.random() < 0.6 ? 'rose' : 'thorn', txt = state.weekly[w][r] || state.weekly[w].rose;
+    qs.push({ type: 'detail', src: 'weekly', prompt: `What was your ${state.weekly[w][r] ? r : 'rose'} ${r === 'rose' ? '(best thing)' : '(worst thing)'} the week of ${fmtShort(w)}?`, targets: [txt], reveal: [{ text: txt }] });
+  }
+  return qs.slice(0, 6);
+}
+function vQuiz() {
+  const Q = ui.quiz;
+  if (!Q) {
+    const t = dkey(), today = state.quiz.history.filter(h => atDay(h.at) === t);
+    const evCount = Object.keys(state.journal).filter(k => k < t && state.journal[k].evening).length;
+    return `${backBtn('train', 'home', 'Train')}<h1>Memory quiz</h1>
+      ${card(`<div class="muted small">Questions come from your evening logs, people and weekly reviews, spaced out over time (1 day, 3 days, 1 week, 1 month…). Typed answers are graded on key words, so you don't need exact wording.</div>
+        ${today.length ? `<div style="margin-top:10px">Today: <b>${today.length}</b> answered · avg <b>${pct(mean(today.map(h => h.score)))}</b></div>` : ''}
+        <div class="btns"><button class="primary" data-act="quizStart" ${evCount || state.people.length ? '' : 'disabled'}>Start quiz</button></div>
+        ${!evCount && !state.people.length ? `<div class="muted small" style="margin-top:10px">Quizzes unlock after your first evening log (from a previous day) or once you add a person.</div>` : ''}`)}
+      ${state.quiz.history.length ? `<h2>Recent</h2>${card(quizRecent())}` : ''}`;
+  }
+  if (Q.done) {
+    const avg = mean(Q.results);
+    return `<h1>Quiz done</h1>${card(`<div class="prob">${pct(avg)}</div><div class="muted" style="text-align:center">${Q.results.filter(r => r >= 0.5).length} of ${Q.results.length} remembered${avg === 1 && Q.results.length >= 3 ? ' · 🎯 perfect!' : ''}</div>
+      <div class="btns"><button class="primary" data-act="quizStart">Another round</button><button data-act="quizExit">Done</button></div>`)}`;
+  }
+  const q = Q.qs[Q.i];
+  const head = `<div style="display:flex;justify-content:space-between;align-items:center"><button class="back" data-act="quizExit">‹ Quit</button><span class="pill">${Q.i + 1} / ${Q.qs.length}</span></div>`;
+  const tag = q.src === 'people' ? '🤝 People' : q.src === 'weekly' ? '🌹 Weekly' : q.type === 'mc' ? '🧩 Multiple choice' : '✍️ Recall';
+  if (q.type === 'mc') {
+    const picked = Q.phase === 'reveal' ? Q.cur.picked : null;
+    return `${head}${card(`<div class="muted small">${tag}</div><div style="font-size:19px;font-weight:600;margin:6px 0 4px">${esc(q.prompt)}</div>
+      ${q.options.map((o, i) => `<button class="opt ${picked !== null ? (o === q.answer ? 'right' : i === picked ? 'wrong' : '') : ''}" data-act="quizPick" data-v="${i}" ${picked !== null ? 'disabled' : ''}>${esc(o)}</button>`).join('')}
+      ${picked !== null ? `<div class="btns"><button class="primary" data-act="quizGrade" data-v="${q.options[picked] === q.answer ? 1 : 0}">Next</button></div>` : ''}`)}`;
+  }
+  if (Q.phase === 'ask') {
+    return `${head}${card(`<div class="muted small">${tag}</div><div style="font-size:19px;font-weight:600;margin:6px 0 12px">${esc(q.prompt)}</div>
+      <form data-form="quizAns"><textarea name="a" placeholder="Type what you remember… (key words are enough)" style="min-height:100px" autocapitalize="sentences"></textarea>
+      <div class="btns"><button class="primary">Check</button></div></form>
+      <button class="ghost" data-act="quizBlank">I can’t remember: show me</button>`)}`;
+  }
+  const c = Q.cur, s = c.auto.score;
+  const sug = s >= 0.75 ? '1' : s >= 0.3 ? '0.5' : '0';
+  return `${head}${card(`<div class="muted small">${tag}</div><div style="font-weight:600;margin:6px 0 10px">${esc(q.prompt)}</div>
+    ${c.ans ? `<div class="small muted">You wrote</div><div class="moment pre">${esc(c.ans)}</div>` : ''}
+    <div class="small muted" style="margin-top:10px">What you logged</div>${momentsHTML(q.reveal)}
+    <div class="small" style="margin-top:8px">${c.auto.hit.length ? `Matched: <span class="hit">${c.auto.hit.map(esc).join(', ')}</span>` : '<span class="muted">No key words matched.</span>'}</div>
+    <div class="small muted" style="margin-top:14px">How did you do? (suggested is highlighted)</div>
+    <div class="btns" style="margin-top:6px">
+      <button class="${sug === '1' ? 'primary' : ''}" data-act="quizGrade" data-v="1">Nailed it</button>
+      <button class="${sug === '0.5' ? 'primary' : ''}" data-act="quizGrade" data-v="0.5">Partly</button>
+      <button class="${sug === '0' ? 'primary' : ''}" data-act="quizGrade" data-v="0">Blanked</button></div>`)}`;
+}
+function quizRecent() {
+  const byDay = {};
+  state.quiz.history.forEach(h => { const k = atDay(h.at); (byDay[k] = byDay[k] || []).push(h.score); });
+  return Object.keys(byDay).sort().reverse().slice(0, 7).map(k => `<div class="row"><div class="grow">${relDay(k)}</div><span class="muted small">${byDay[k].length} Qs</span><b style="margin-left:10px">${pct(mean(byDay[k]))}</b></div>`).join('');
+}
+function quizAnswer(ans) {
+  const Q = ui.quiz, q = Q.qs[Q.i];
+  let auto = { score: 0, hit: [] };
+  if (ans) {
+    const scores = q.targets.map(t => kwScore(ans, t, 2));
+    auto = scores.reduce((a, b) => (b.score > a.score ? b : a), scores[0]);
+  }
+  Q.cur = { ans, auto }; Q.phase = 'reveal'; render(); window.scrollTo(0, 0);
+}
+
+/* ---------- FLASHCARDS ---------- */
+function vCards() {
+  const t = dkey(), C = ui.cards;
+  if (C && C.queue) {
+    if (!C.queue.length) return `${backBtn('cardsExit', '', 'Flashcards')}<h1>All caught up</h1>${card(`<div class="muted">Reviewed ${C.n} card${C.n === 1 ? '' : 's'}. Cards come back at growing gaps: the better you know one, the longer until you see it again.</div><div class="btns"><button class="primary" data-act="cardsExit">Done</button></div>`)}`;
+    const c = state.cards.find(x => x.id === C.queue[0]);
+    return `<div style="display:flex;justify-content:space-between;align-items:center"><button class="back" data-act="cardsExit">‹ Stop</button><span class="pill">${C.queue.length} left</span></div>
+      ${card(`<div class="muted small">${esc(c.deck || 'General')}</div><div class="prob small pre" style="padding:24px 4px">${esc(c.front)}</div>
+      ${C.show ? `<div style="border-top:1px solid var(--line);padding-top:14px" class="pre">${esc(c.back)}</div>
+        <div class="btns"><button data-act="rate" data-v="0">Again</button><button data-act="rate" data-v="1">Hard</button><button class="primary" data-act="rate" data-v="2">Good</button><button data-act="rate" data-v="3">Easy</button></div>`
+        : `<div class="btns"><button class="primary" data-act="cardShow">Show answer</button></div>`}`)}`;
+  }
+  const due = state.cards.filter(c => c.due <= t);
+  const decks = {};
+  state.cards.forEach(c => { const d = c.deck || 'General'; decks[d] = decks[d] || { n: 0, due: 0 }; decks[d].n++; if (c.due <= t) decks[d].due++; });
+  return `${backBtn('train', 'home', 'Train')}<h1>Flashcards</h1>
+    ${card(`<div><b>${due.length}</b> due today · ${state.cards.length} total</div>
+      <div class="btns"><button class="primary" data-act="cardsReview" data-v="" ${due.length ? '' : 'disabled'}>Review all due</button><button data-act="cardEdit" data-v="">+ New card</button></div>`)}
+    ${Object.keys(decks).length ? `<h2>Decks</h2>${card(Object.entries(decks).map(([d, x]) => `<div class="row"><div class="grow"><b>${esc(d)}</b><div class="sub">${x.n} cards · ${x.due} due</div></div>${x.due ? `<button class="mini" data-act="cardsReview" data-v="${esc(d)}">Review</button>` : ''}</div>`).join(''))}` : ''}
+    ${state.cards.length ? `<h2>All cards</h2>${card(state.cards.slice().reverse().map(c => `<div class="row" data-act="cardEdit" data-v="${c.id}"><div class="grow"><div class="title">${esc(c.front)}</div><div class="sub">${esc(c.deck || 'General')} · next ${c.due <= t ? 'today' : fmtShort(c.due)}</div></div></div>`).join(''))}` : ''}`;
+}
+function cardSheet(id) {
+  const c = id ? state.cards.find(x => x.id === id) : { front: '', back: '', deck: '' };
+  const decks = [...new Set(state.cards.map(x => x.deck || 'General'))];
+  openSheet(`<form data-form="card"><input type="hidden" name="id" value="${esc(id || '')}"><h3>${id ? 'Edit card' : 'New flashcard'}</h3>
+    <label>Front (question)<textarea name="front" style="min-height:70px" required>${esc(c.front)}</textarea></label>
+    <label>Back (answer)<textarea name="back" style="min-height:70px" required>${esc(c.back)}</textarea></label>
+    <label>Deck<input name="deck" list="decklist" placeholder="General" value="${esc(c.deck || '')}" autocomplete="off"></label>
+    <datalist id="decklist">${decks.map(d => `<option value="${esc(d)}">`).join('')}</datalist>
+    <div class="btns"><button class="primary">Save</button>${id ? '' : `<button type="button" data-act="cardSaveAnother">Save + another</button>`}</div>
+    ${id ? `<button type="button" class="ghost" style="color:var(--danger)" data-act="cardDel" data-v="${id}">Delete card</button>` : ''}
+    <button type="button" class="ghost" data-act="closeSheet">Cancel</button></form>`);
+}
+function rateCard(c, r) {
+  const t = dkey(); c.ease = c.ease || 2.5; let iv = c.interval || 0;
+  if (r === 0) { iv = 0; c.ease = Math.max(1.3, c.ease - 0.2); }
+  else if (r === 1) { iv = Math.max(1, Math.round(iv * 1.2)); c.ease = Math.max(1.3, c.ease - 0.15); }
+  else if (r === 2) iv = iv < 1 ? 1 : iv < 3 ? 3 : Math.round(iv * c.ease);
+  else { iv = iv < 1 ? 3 : Math.round(iv * c.ease * 1.3); c.ease += 0.15; }
+  c.interval = iv; c.due = addDays(t, iv); c.reps = (c.reps || 0) + 1;
+}
+
+/* ---------- PEOPLE ---------- */
+function vPeople() {
+  const q = ui.pq.toLowerCase();
+  const list = state.people.filter(p => !q || (p.name + ' ' + (p.context || '') + ' ' + (p.details || '')).toLowerCase().includes(q)).sort((a, b) => a.name.localeCompare(b.name));
+  return `${backBtn('train', 'home', 'Train')}<h1>People</h1>
+    <div class="muted small" style="margin-bottom:12px">Save a name with where you met and one or two details. They come back in your quizzes.</div>
+    <div class="addbar" style="margin-bottom:10px"><input id="pplSearch" placeholder="Search people" value="${esc(ui.pq)}" autocomplete="off"><button class="primary" data-act="personEdit" data-v="">+ Add</button></div>
+    <div id="pplList">${pplList(list)}</div>`;
+}
+const pplList = list => list.length ? card(list.map(p => `<div class="row" data-act="personEdit" data-v="${p.id}"><div class="grow"><b>${esc(p.name)}</b><div class="sub">${esc([p.context, p.details].filter(Boolean).join(' · '))}</div></div></div>`).join('')) : card(empty(state.people.length ? 'No matches.' : 'No one yet. Next time you meet someone, add them here right after.'));
+function personSheet(id) {
+  const p = id ? state.people.find(x => x.id === id) : { name: '', context: '', details: '' };
+  openSheet(`<form data-form="person"><input type="hidden" name="id" value="${esc(id || '')}"><h3>${id ? 'Edit person' : 'New person'}</h3>
+    <label>Name<input name="name" value="${esc(p.name)}" required autocomplete="off"></label>
+    <label>Who / where you met<input name="context" placeholder="Inspector on the Smith job" value="${esc(p.context || '')}" autocomplete="off"></label>
+    <label>Details to remember them by<textarea name="details" style="min-height:80px" placeholder="Drives a red F-150, has twin boys">${esc(p.details || '')}</textarea></label>
+    <div class="btns"><button class="primary">Save</button></div>
+    ${id ? `<button type="button" class="ghost" style="color:var(--danger)" data-act="personDel" data-v="${id}">Delete</button>` : ''}
+    <button type="button" class="ghost" data-act="closeSheet">Cancel</button></form>`);
+}
+
+/* ---------- WHERE I PUT IT ---------- */
+function vWhere() {
+  const active = state.places.filter(p => !p.found).sort((a, b) => b.at.localeCompare(a.at));
+  const found = state.places.filter(p => p.found).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 25);
+  return `${backBtn('train', 'home', 'Train')}<h1>Where I put it</h1>
+    <div class="muted small" style="margin-bottom:12px">Log it the second you set it down.</div>
+    ${card(`<form data-form="place"><div class="two"><input name="thing" placeholder="What (truck, spare key…)" required autocomplete="off"><input name="where" placeholder="Where (level 3, row F…)" required autocomplete="off"></div><div class="btns"><button class="primary">Save spot</button></div></form>`)}
+    <h2>Current</h2>
+    ${card(active.length ? active.map(p => `<div class="row"><div class="grow"><b>${esc(p.thing)}</b><div>📍 ${esc(p.where)}</div><div class="sub">${ago(p.at)}</div></div><button class="mini" data-act="placeFound" data-v="${p.id}">Got it ✓</button></div>`).join('') : empty('Nothing logged right now.'))}
+    ${found.length ? `<button class="ghost" data-act="toggleFound">${ui.showFound ? 'Hide' : 'Show'} past spots</button>${ui.showFound ? card(found.map(p => `<div class="row"><div class="grow"><div>${esc(p.thing)} · <span class="muted">${esc(p.where)}</span></div><div class="sub">${fmtShort(atDay(p.at))}</div></div><button class="mini" data-act="placeDel" data-v="${p.id}">✕</button></div>`).join('')) : ''}` : ''}`;
+}
+
+/* =====================================================================
+   BRAIN GAMES
+   ===================================================================== */
+const GAMES = {
+  grid: { name: 'Memory grid', ic: '▦', desc: 'Cells light up for a moment. Tap the same ones from memory. It gets harder each round. 3 lives.', better: 'high', unit: 'cells' },
+  math: { name: 'Quick math', ic: '±', desc: 'Mixed problems, up to high school level. As many as you can in 60 seconds.', better: 'high', unit: 'right' },
+  words: { name: 'Word scramble', ic: 'Aa', desc: 'Unscramble the word. As many as you can in 60 seconds. Skip if stuck.', better: 'high', unit: 'words' },
+  reaction: { name: 'Reaction', ic: '⚡', desc: 'Wait for green, then tap as fast as you can. 5 rounds. Tapping early doesn’t count.', better: 'low', unit: 'ms' },
+  pattern: { name: 'Patterns', ic: '∴', desc: 'Find the next number in the sequence. 60 seconds.', better: 'high', unit: 'right' },
+};
+const GAME_ORDER = ['grid', 'math', 'words', 'reaction', 'pattern'];
+const dailyGame = () => GAME_ORDER[((daysBetween('2026-01-01', dkey()) % 5) + 5) % 5];
+function bestOf(k) {
+  const a = (state.games[k] || []).map(g => g.score).filter(s => s > 0);
+  if (!a.length) return null;
+  return GAMES[k].better === 'low' ? Math.min(...a) : Math.max(...a);
+}
+let G = null;
+function stopGame() { if (G && G.timers) G.timers.forEach(t => clearTimeout(t)); G = null; }
+function vGames() {
+  const g = ui.game;
+  if (!g) {
+    const dg = dailyGame();
+    return `${backBtn('train', 'home', 'Train')}<h1>Brain games</h1>
+      <div class="muted small" style="margin-bottom:12px">Mix them up. Today’s pick earns +5 bonus Mind XP. XP counts for your first 5 games a day.</div>
+      ${GAME_ORDER.map(k => { const b = bestOf(k), plays = (state.games[k] || []).length; return tile('gameOpen', k, GAMES[k].ic, GAMES[k].name + (k === dg ? ' <span class="pill" style="color:var(--mind)">today</span>' : ''), b != null ? `Best ${b} ${GAMES[k].unit} · ${plays} played` : 'Not played yet', 'var(--mind)'); }).join('')}`;
+  }
+  const info = GAMES[g.k];
+  if (g.phase === 'intro') {
+    const hist = (state.games[g.k] || []).slice(-5).reverse();
+    return `${backBtn('gamesHome', '', 'Games')}<h1>${info.name}</h1>${card(`<div>${info.desc}</div><div class="btns"><button class="primary" data-act="gameStart">Start</button></div>`)}
+      ${hist.length ? `<h2>Recent <span class="pill">best ${bestOf(g.k)} ${info.unit}</span></h2>${card(hist.map(h => `<div class="row"><div class="grow">${relDay(atDay(h.at))}</div><b>${h.score} ${info.unit}</b></div>`).join(''))}` : ''}`;
+  }
+  if (g.phase === 'result') {
+    const b = bestOf(g.k), isBest = b === g.score && (state.games[g.k] || []).length > 1;
+    return `<h1>${info.name}</h1>${card(`<div class="prob">${g.score} <span style="font-size:20px" class="muted">${info.unit}</span></div>
+      <div style="text-align:center" class="${isBest ? 'hit' : 'muted'}">${isBest ? '🏆 New personal best!' : `Best: ${b} ${info.unit}`}</div>
+      ${info.better === 'low' ? '<div class="muted small" style="text-align:center;margin-top:4px">Lower is better</div>' : ''}
+      <div class="btns"><button class="primary" data-act="gameStart">Play again</button><button data-act="gamesHome">Other games</button></div>`)}`;
+  }
+  if (g.k === 'grid') return vGrid();
+  if (g.k === 'reaction') return `<button class="back" data-act="gamesHome">‹ Quit</button><div class="gamehead"><span>Round ${Math.min(G.times.length + 1, 5)} / 5</span><span>${G.times.length ? Math.round(mean(G.times)) + ' ms avg' : ''}</span></div><div id="pad" class="wait">Wait for green…</div>`;
+  return `<button class="back" data-act="gamesHome">‹ Quit</button>
+    <div class="gamehead"><span>✓ <span id="gscore">${G.score}</span></span><span id="gtime">60s</span></div>
+    <div class="card"><div class="prob ${g.k === 'pattern' ? 'small' : ''}" id="gprob">${esc(G.cur.q)}</div>
+    <form data-form="sprint" class="addbar"><input id="gans" ${g.k === 'words' ? 'inputmode="text"' : 'inputmode="numeric" pattern="[0-9]*"'} autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Answer"><button class="primary">Go</button></form>
+    <div id="gfb" class="small" style="min-height:20px;margin-top:8px;text-align:center"></div>
+    ${g.k === 'words' ? '<button class="ghost" data-act="sprintSkip">Skip</button>' : ''}</div>`;
+}
+function startGame(k) {
+  stopGame();
+  G = { k, timers: [] };
+  ui.game = { k, phase: 'play' };
+  if (k === 'grid') { Object.assign(G, { level: 3, lives: 3, best: 0 }); gridRound(); return; }
+  if (k === 'reaction') { Object.assign(G, { times: [], early: 0 }); render(); reactNext(); return; }
+  const gen = { math: mathQ, words: wordQ, pattern: patternQ }[k];
+  Object.assign(G, { score: 0, end: Date.now() + 60000, gen, cur: gen(), seen: new Set() });
+  render();
+  G.timers.push(setInterval(() => {
+    if (!G) return;
+    const left = Math.max(0, Math.ceil((G.end - Date.now()) / 1000));
+    const el = document.getElementById('gtime'); if (el) el.textContent = left + 's';
+    if (left <= 0) finishGame(k, G.score);
+  }, 250));
+  setTimeout(() => { const i = document.getElementById('gans'); if (i) i.focus(); }, 50);
+}
+async function finishGame(k, score) {
+  stopGame();
+  (state.games[k] = state.games[k] || []).push({ at: new Date().toISOString(), score });
+  log('game.finish', { k, score });
+  const d = dly(); d.games = (d.games || 0) + 1;
+  if (d.games <= 5) {
+    let amt = 10;
+    if (k === dailyGame() && !d.dailyGame) { d.dailyGame = true; amt += 5; }
+    addXP('mind', amt, 'brain game');
+  }
+  ui.game = { k, phase: 'result', score };
+  await commit(); window.scrollTo(0, 0);
+}
+/* -- grid -- */
+function gridRound() {
+  const n = G.level, size = n <= 5 ? 4 : n <= 9 ? 5 : 6;
+  G.size = size;
+  G.target = new Set(shuffle([...Array(size * size).keys()]).slice(0, n));
+  G.found = new Set(); G.show = true; G.lock = true; G.bad = null;
+  render();
+  G.timers.push(setTimeout(() => { if (!G) return; G.show = false; G.lock = false; render(); }, 900 + n * 220));
+}
+function vGrid() {
+  const cells = [...Array(G.size * G.size).keys()].map(i => {
+    const cls = G.bad === i ? 'bad' : G.found.has(i) ? 'found' : (G.show && G.target.has(i)) ? 'lit' : '';
+    return `<button class="${cls}" data-act="gcell" data-v="${i}" aria-label="cell"></button>`;
+  }).join('');
+  return `<button class="back" data-act="gamesHome">‹ Quit</button>
+    <div class="gamehead"><span>${G.level} cells</span><span>${'❤️'.repeat(G.lives)}${'🖤'.repeat(3 - G.lives)}</span></div>
+    <div class="muted small" style="text-align:center">${G.show && G.lock ? 'Memorize…' : G.lock ? '' : 'Tap the cells that lit up'}</div>
+    <div class="grid" style="grid-template-columns:repeat(${G.size},1fr)">${cells}</div>`;
+}
+function gridTap(i) {
+  if (!G || G.lock) return;
+  if (G.target.has(i)) {
+    if (G.found.has(i)) return;
+    G.found.add(i);
+    if (G.found.size === G.target.size) {
+      G.best = Math.max(G.best, G.level); G.lock = true; render();
+      G.timers.push(setTimeout(() => { if (!G) return; G.level++; gridRound(); }, 550));
+    } else render();
+  } else {
+    G.bad = i; G.lives--; G.lock = true; G.show = true; render();
+    G.timers.push(setTimeout(() => { if (!G) return; if (G.lives <= 0) finishGame('grid', G.best); else gridRound(); }, 1200));
+  }
+}
+/* -- reaction -- */
+function reactNext() {
+  if (!G) return;
+  G.state = 'wait'; paintPad('wait', 'Wait for green…');
+  G.timers.push(setTimeout(() => { if (!G) return; G.state = 'go'; G.t0 = performance.now(); paintPad('go', 'TAP!'); }, 1400 + Math.random() * 2600));
+}
+function paintPad(cls, txt, sub) {
+  const p = document.getElementById('pad'); if (!p) return;
+  p.className = cls; p.innerHTML = esc(txt) + (sub ? `<div class="small muted" style="margin-top:8px;font-weight:400">${esc(sub)}</div>` : '');
+}
+function padDown(e) {
+  e.preventDefault();
+  if (!G || G.k !== 'reaction') return;
+  if (G.state === 'wait') {
+    G.timers.forEach(t => clearTimeout(t)); G.timers = [];
+    G.state = 'early'; paintPad('early', 'Too soon!', 'Wait for green');
+    G.timers.push(setTimeout(reactNext, 1100));
+  } else if (G.state === 'go') {
+    const ms = Math.round(performance.now() - G.t0);
+    G.times.push(ms); G.state = 'result';
+    const head = document.querySelector('.gamehead');
+    if (head) head.innerHTML = `<span>Round ${Math.min(G.times.length + 1, 5)} / 5</span><span>${Math.round(mean(G.times))} ms avg</span>`;
+    paintPad('result', ms + ' ms', G.times.length >= 5 ? 'Done!' : 'Get ready…');
+    if (G.times.length >= 5) G.timers.push(setTimeout(() => finishGame('reaction', Math.round(mean(G.times))), 900));
+    else G.timers.push(setTimeout(reactNext, 1000));
+  }
+}
+/* -- generators -- */
+function mathQ() {
+  const t = R(0, 8);
+  if (t === 0) { const a = R(12, 99), b = R(12, 99); return { q: `${a} + ${b}`, a: a + b }; }
+  if (t === 1) { const a = R(40, 199), b = R(11, a - 1); return { q: `${a} − ${b}`, a: a - b }; }
+  if (t === 2) { const a = R(3, 12), b = R(3, 15); return { q: `${a} × ${b}`, a: a * b }; }
+  if (t === 3) { const b = R(2, 12), c = R(2, 12); return { q: `${b * c} ÷ ${b}`, a: c }; }
+  if (t === 4) { const p = pick1([10, 20, 25, 50, 75]), n = R(1, 20) * 20; return { q: `${p}% of ${n}`, a: (p * n) / 100 }; }
+  if (t === 5) { const x = R(1, 12), a = R(2, 9), b = R(1, 20); return { q: `${a}x + ${b} = ${a * x + b}\nx = ?`, a: x }; }
+  if (t === 6) { const a = R(2, 15); return { q: `${a}²`, a: a * a }; }
+  if (t === 7) { const d = pick1([2, 3, 4, 5]), k = R(1, d - 1), n = d * R(2, 12); return { q: `${k}/${d} of ${n}`, a: (n / d) * k }; }
+  const a = R(2, 9), b = R(2, 9), c = R(2, 20); return { q: `${a} × ${b} + ${c}`, a: a * b + c };
+}
+function patternQ() {
+  const t = R(0, 6); let s, n;
+  if (t === 0) { const a = R(1, 20), d = R(2, 9); s = [0, 1, 2, 3].map(i => a + d * i); n = a + 4 * d; }
+  else if (t === 1) { const a = R(1, 5), r = R(2, 3); s = [0, 1, 2, 3].map(i => a * r ** i); n = a * r ** 4; }
+  else if (t === 2) { const a = R(1, 10), p = R(2, 6), q = R(1, 9); s = [a, a + p, a + p + q, a + 2 * p + q, a + 2 * p + 2 * q]; n = a + 3 * p + 2 * q; }
+  else if (t === 3) { const b = R(1, 8); s = [0, 1, 2, 3].map(i => (b + i) ** 2); n = (b + 4) ** 2; }
+  else if (t === 4) { const x = [R(1, 5), R(1, 6)]; while (x.length < 6) x.push(x[x.length - 1] + x[x.length - 2]); s = x.slice(0, 5); n = x[5]; }
+  else if (t === 5) { const a = R(1, 10), d = R(1, 3); s = [a]; for (let i = 0; i < 4; i++) s.push(s[i] + d + i); n = s[4] + d + 4; }
+  else { const a = R(60, 99), d = R(3, 9); s = [0, 1, 2, 3].map(i => a - d * i); n = a - 4 * d; }
+  return { q: s.join(', ') + ', ?', a: n };
+}
+const WORDS = ('planet garden window bridge candle rocket guitar hammer jacket pencil castle forest island market orange pepper silver ticket travel wallet circuit battery voltage ladder socket copper breaker switch cable drill wrench engine trailer harbor ocean anchor beacon coffee butter cheese dinner kitchen pillow blanket mirror closet basket bucket cotton finger monkey rabbit turtle falcon dragon wizard knight shield helmet thunder winter summer autumn spring sunset rainbow storm river valley canyon desert meadow puzzle riddle memory focus brain signal number letter school teacher doctor farmer sailor driver player sister cousin friend village highway tunnel airport station pocket button zipper collar sleeve gloves camera laptop speaker piston gasket welder lumber plywood cabinet shelf table chair conduit outlet ground neutral meter panel fuse motor pliers level tape lights stairs window shower faucet garage roofing sander router chisel clamp boat beach shark whale seagull lobster island anchor pirate treasure compass sailor captain').split(' ');
+const WLIST = [...new Set(WORDS)];
+function wordQ() {
+  const w = pick1(WLIST); let s = w, g = 0;
+  while ((s === w) && g++ < 20) s = shuffle(w.split('')).join('');
+  return { q: s.toUpperCase(), a: w };
+}
+
+/* =====================================================================
+   BRAIN DUMP
+   ===================================================================== */
+function vInbox() {
+  return `<h1>Brain dump</h1>
+  <div class="muted small">Get it out of your head now and sort it later. Sorting earns Discipline XP.</div>
+  <div class="card" style="margin-top:12px"><form data-form="inbox" class="addbar"><input name="text" placeholder="Whatever’s on your mind…" autocomplete="off"><button class="primary">Add</button></form></div>
+  ${state.inbox.length ? state.inbox.slice().reverse().map(x => card(`<div class="pre">${esc(x.text)}</div>
+    <div class="muted small" style="margin:4px 0 10px">${relDay(atDay(x.createdAt))} · ${clock(x.createdAt)}</div>
+    <div class="btns" style="margin-top:0">
+      <button class="mini" data-act="inTask" data-id="${x.id}">→ Plan</button>
+      <button class="mini" data-act="inGrab" data-id="${x.id}">→ Grab</button>
+      <button class="mini" data-act="inNote" data-id="${x.id}">→ Note</button>
+      <button class="mini" data-act="inCard" data-id="${x.id}">→ Card</button>
+      <button class="mini danger" data-act="inDel" data-id="${x.id}">✕</button></div>`)).join('') : card(empty('Empty head, clear mind. 👌'))}`;
+}
+
+/* =====================================================================
+   MORE: review, progress, badges, search, backup, testing
+   ===================================================================== */
+function vMore() {
+  const v = ui.more;
+  if (v === 'review') return vReview();
+  if (v === 'progress') return vProgress();
+  if (v === 'badges') return vBadges();
+  if (v === 'search') return vSearch();
+  if (v === 'backup') return vBackup();
+  if (v === 'testing') return vTesting();
+  if (v === 'xp') return vXPGuide();
+  const wk = weekKey(dkey()), reviewed = state.weekly[wk] && state.weekly[wk].savedAt;
+  const nb = Object.keys(state.badges).length;
+  return `<h1>More</h1><div style="height:12px"></div>
+    ${tile('more', 'review', '🌹', 'Weekly review', reviewed ? '✓ Done this week' : 'Roses, thorns & your week from memory', 'var(--reflection)')}
+    ${tile('more', 'progress', '📈', 'Progress & patterns', 'Charts, bests, and what helps you', 'var(--accent)')}
+    ${tile('more', 'badges', '🏅', 'Badges', `${nb} of ${BADGES.length} earned`, 'var(--gold)')}
+    ${tile('more', 'search', '🔎', 'Search everything', 'Journal, planner, people, cards, spots', 'var(--text)')}
+    ${tile('more', 'backup', '💾', 'Backup & restore', state.lastBackup ? `Last: ${relDay(atDay(state.lastBackup))}` : 'No backup yet', 'var(--ok)')}
+    ${tile('more', 'xp', '✦', 'How XP works', 'Stats, quests, streak rule', 'var(--mind)')}
+    ${tile('more', 'testing', '🧪', 'Testing', state.sample ? 'Sample data is loaded' : 'Load sample data, erase', 'var(--muted)')}
+    <div class="muted small" style="text-align:center;margin-top:16px">Recall · v2 · your data stays on this phone</div>`;
+}
+const backMore = () => backBtn('more', 'home', 'More');
+function weekStats(wk) {
+  const days = weekDays(wk);
+  const ci = days.map(k => state.checkins[k]).filter(Boolean);
+  const sl = ci.map(c => Number(c.sleep)).filter(x => x > 0);
+  return {
+    jdays: days.filter(hasJ).length,
+    tasks: state.items.filter(i => i.doneAt && inWeek(i.doneAt, wk)).length,
+    quiz: state.quiz.history.filter(h => inWeek(h.at, wk)),
+    games: Object.values(state.games).flat().filter(g => inWeek(g.at, wk)).length,
+    sleep: sl.length ? (mean(sl)).toFixed(1) : '–',
+  };
+}
+function vReview() {
+  const wk = weekKey(dkey()), w = state.weekly[wk] || {}, st = weekStats(wk);
+  const past = Object.keys(state.weekly).filter(k => k !== wk && state.weekly[k].savedAt).sort().reverse();
+  const statsHTML = `<div class="stats" style="margin-top:0">
+    <div><div class="muted small">Journal days</div><b>${st.jdays}/7</b></div><div><div class="muted small">Tasks done</div><b>${st.tasks}</b></div>
+    <div><div class="muted small">Quiz avg</div><b>${st.quiz.length ? pct(mean(st.quiz.map(h => h.score))) : '–'}</b></div><div><div class="muted small">Games · avg sleep</div><b>${st.games} · ${st.sleep}h</b></div></div>`;
+  const body = w.savedAt && !ui.editReview
+    ? card(`<div class="daylabel" style="margin-top:0">Best moments (from memory)</div><div class="moment pre">${esc(w.best || '–')}</div>
+        <div class="daylabel">🌹 Rose</div><div class="moment pre">${esc(w.rose || '–')}</div>
+        <div class="daylabel">🥀 Thorn</div><div class="moment pre">${esc(w.thorn || '–')}</div>
+        ${w.bud ? `<div class="daylabel">🌱 Bud</div><div class="moment pre">${esc(w.bud)}</div>` : ''}
+        <div class="btns"><button class="mini" data-act="editReview">Edit</button></div>`)
+    : card(`<form data-form="review">
+        <label>Best moments this week, from memory first (no peeking)<textarea name="best" style="min-height:100px">${esc(w.best || '')}</textarea></label>
+        <label>🌹 Rose: the best thing this week<input name="rose" value="${esc(w.rose || '')}" autocomplete="off"></label>
+        <label>🥀 Thorn: the worst or hardest thing<input name="thorn" value="${esc(w.thorn || '')}" autocomplete="off"></label>
+        <label>🌱 Bud: something you’re looking forward to (optional)<input name="bud" value="${esc(w.bud || '')}" autocomplete="off"></label>
+        <div class="btns"><button class="primary">Save weekly review</button></div></form>`);
+  return `${backMore()}<h1>Weekly review</h1><div class="muted small">Week of ${fmtShort(wk)} – ${fmtShort(addDays(wk, 6))}</div>
+    <h2>This week</h2>${card(statsHTML)}
+    <h2>Your recap</h2>${body}
+    ${w.savedAt || ui.editReview ? '' : `<details><summary class="small">Peek at this week’s logs (after you try from memory)</summary>${weekDays(wk).filter(k => (state.journal[k] || {}).evening).map(k => `<div class="daylabel">${fmtDay(k)}</div>${momentsHTML(state.journal[k].evening.moments)}`).join('') || empty('No evening logs this week.')}</details>`}
+    ${past.length ? `<h2>Past weeks</h2>${past.map(k => { const p = state.weekly[k]; return `<details><summary>Week of ${fmtShort(k)}</summary><div class="small" style="margin-top:8px">🌹 ${esc(p.rose || '–')}<br>🥀 ${esc(p.thorn || '–')}${p.bud ? '<br>🌱 ' + esc(p.bud) : ''}</div>${p.best ? `<div class="moment pre small">${esc(p.best)}</div>` : ''}</details>`; }).join('')}` : ''}`;
+}
+function miniChart(vals, max, color, label) {
+  return `<div class="small muted">${label}</div><div class="chart">${vals.map(v => v == null ? '<i class="none"></i>' : `<i style="height:${Math.max(4, (v / max) * 100)}%;background:${color}"></i>`).join('')}</div>`;
+}
+function insights() {
+  const out = [], qByDay = {};
+  state.quiz.history.forEach(h => { const k = atDay(h.at); (qByDay[k] = qByDay[k] || []).push(h.score); });
+  const good = [], bad = [];
+  Object.keys(qByDay).forEach(k => { const c = state.checkins[k]; if (c && Number(c.sleep) > 0) (Number(c.sleep) >= 7 ? good : bad).push(mean(qByDay[k])); });
+  if (good.length >= 3 && bad.length >= 3) out.push(`🧠 Quiz scores average <b>${pct(mean(good))}</b> after 7+ hours of sleep vs <b>${pct(mean(bad))}</b> after less.`);
+  const on = [], off = [], sGood = [], sBad = [];
+  Object.values(state.checkins).forEach(c => {
+    if (c.focus) (c.meds ? on : off).push(Number(c.focus));
+    if (c.focus && Number(c.sleep) > 0) (Number(c.sleep) >= 7 ? sGood : sBad).push(Number(c.focus));
+  });
+  if (on.length >= 3 && off.length >= 3) out.push(`🎯 Focus averages <b>${mean(on).toFixed(1)}/5</b> on meds days vs <b>${mean(off).toFixed(1)}/5</b> without.`);
+  if (sGood.length >= 3 && sBad.length >= 3) out.push(`😴 Focus averages <b>${mean(sGood).toFixed(1)}/5</b> after 7+ hours of sleep vs <b>${mean(sBad).toFixed(1)}/5</b> after less.`);
+  const gm = Object.values(state.games).flat(), gByDay = {};
+  gm.forEach(g => { gByDay[atDay(g.at)] = true; });
+  const qOnGame = [], qNoGame = [];
+  Object.keys(qByDay).forEach(k => (gByDay[k] ? qOnGame : qNoGame).push(mean(qByDay[k])));
+  if (qOnGame.length >= 3 && qNoGame.length >= 3) out.push(`🎮 On days you play a brain game, quiz scores average <b>${pct(mean(qOnGame))}</b> vs <b>${pct(mean(qNoGame))}</b> on days you don’t.`);
+  const first = state.quiz.history.slice(0, 10), last = state.quiz.history.slice(-10);
+  if (state.quiz.history.length >= 25) out.push(`📈 Your last 10 quiz answers average <b>${pct(mean(last.map(h => h.score)))}</b> vs <b>${pct(mean(first.map(h => h.score)))}</b> for your first 10.`);
+  return out;
+}
+function vProgress() {
+  const t = dkey(), days = [...Array(14).keys()].map(i => addDays(t, i - 13));
+  const qByDay = {};
+  state.quiz.history.forEach(h => { const k = atDay(h.at); (qByDay[k] = qByDay[k] || []).push(h.score); });
+  const ins = insights();
+  return `${backMore()}<h1>Progress</h1>
+    <h2>Patterns</h2>${card(ins.length ? ins.map(x => `<div style="padding:6px 0">${x}</div>`).join('') : empty('Patterns show up here after a week or two of check-ins, quizzes and games. The more you log, the smarter this gets.'))}
+    <h2>Last 14 days</h2>${card(
+      miniChart(days.map(k => qByDay[k] ? mean(qByDay[k]) : null), 1, 'var(--memory)', 'Quiz score') +
+      `<div style="height:14px"></div>` + miniChart(days.map(k => state.checkins[k] && Number(state.checkins[k].sleep) > 0 ? Number(state.checkins[k].sleep) : null), 10, 'var(--accent)', 'Sleep (hours)') +
+      `<div style="height:14px"></div>` + miniChart(days.map(k => state.checkins[k] && state.checkins[k].focus ? Number(state.checkins[k].focus) : null), 5, 'var(--reflection)', 'Focus') +
+      `<div class="axis"><span>${fmtShort(days[0])}</span><span>Today</span></div>`)}
+    <h2>Game bests</h2>${card(GAME_ORDER.map(k => { const b = bestOf(k); return `<div class="row"><div class="grow">${GAMES[k].name}</div><b>${b != null ? b + ' ' + GAMES[k].unit : '–'}</b></div>`; }).join(''))}
+    <h2>Totals</h2>${card(`
+      <div class="row"><div class="grow">Journal days</div><b>${Object.keys(state.journal).filter(hasJ).length}</b></div>
+      <div class="row"><div class="grow">Quiz questions</div><b>${state.quiz.history.length}${state.quiz.history.length ? ' · ' + pct(mean(state.quiz.history.map(h => h.score))) + ' avg' : ''}</b></div>
+      <div class="row"><div class="grow">Tasks finished</div><b>${state.items.filter(i => i.done).length}</b></div>
+      <div class="row"><div class="grow">Brain games</div><b>${Object.values(state.games).flat().length}</b></div>
+      <div class="row"><div class="grow">Flashcard reviews</div><b>${cnt('card.review')}</b></div>
+      ${STATS.map(s => `<div class="row"><div class="grow" style="color:${s.c}">${s.name}</div><b>Lv ${level(state.xp[s.k], STAT_BASE)} · ${state.xp[s.k]} XP</b></div>`).join('')}`)}`;
+}
+function vBadges() {
+  return `${backMore()}<h1>Badges</h1><div style="height:12px"></div><div class="badges">${BADGES.map(([id, ic, name, desc]) => {
+    const got = state.badges[id];
+    return `<div class="bdg ${got ? '' : 'locked'}"><div class="bi">${ic}</div><b>${name}</b><div>${desc}</div>${got ? `<div style="margin-top:4px">${fmtShort(atDay(got))}</div>` : ''}</div>`;
+  }).join('')}</div>`;
+}
+function vSearch() {
+  return `${backMore()}<h1>Search</h1><input id="searchBox" placeholder="Search everything…" value="${esc(ui.q)}" autocomplete="off" style="margin:12px 0"><div id="searchResults">${searchResults(ui.q)}</div>`;
+}
+function searchResults(q) {
+  q = q.trim().toLowerCase();
+  if (q.length < 2) return empty('Type at least 2 letters.');
+  const has = s => String(s || '').toLowerCase().includes(q);
+  const hl = s => { s = String(s || ''); const i = s.toLowerCase().indexOf(q); if (i < 0) return esc(s.length > 140 ? s.slice(0, 140) + '…' : s); const a = Math.max(0, i - 50); return (a ? '…' : '') + esc(s.slice(a, i)) + `<span class="hit">${esc(s.slice(i, i + q.length))}</span>` + esc(s.slice(i + q.length, i + q.length + 80)) + '…'; };
+  const out = [];
+  Object.keys(state.journal).sort().reverse().forEach(k => {
+    const j = state.journal[k];
+    (j.evening ? j.evening.moments : []).forEach(m => { if (has(m.text) || has(m.detail)) out.push(['✎ ' + fmtDay(k), hl(m.text + (m.detail ? ' · ' + m.detail : ''))]); });
+    if (j.morning && has(j.morning.text)) out.push(['🌅 Recall · ' + fmtDay(k), hl(j.morning.text)]);
+    (j.notes || []).forEach(n => { if (has(n.text)) out.push(['📝 Note · ' + fmtDay(k), hl(n.text)]); });
+  });
+  state.items.forEach(i => { if (has(i.title) || has(i.notes)) out.push(['▤ Plan' + (i.date ? ' · ' + fmtDay(i.date) : ''), hl(i.title + (i.notes ? ' · ' + i.notes : ''))]); });
+  state.people.forEach(p => { if (has(p.name) || has(p.context) || has(p.details)) out.push(['🤝 Person', hl(p.name + ' · ' + [p.context, p.details].filter(Boolean).join(' · '))]); });
+  state.places.forEach(p => { if (has(p.thing) || has(p.where)) out.push(['📍 Spot · ' + fmtShort(atDay(p.at)), hl(p.thing + ' → ' + p.where)]); });
+  state.cards.forEach(c => { if (has(c.front) || has(c.back)) out.push(['🃏 Card', hl(c.front + ' → ' + c.back)]); });
+  Object.keys(state.weekly).forEach(k => { const w = state.weekly[k]; ['rose', 'thorn', 'bud', 'best'].forEach(f => { if (has(w[f])) out.push(['🌹 Week of ' + fmtShort(k), hl(w[f])]); }); });
+  state.inbox.forEach(x => { if (has(x.text)) out.push(['⇣ Dump', hl(x.text)]); });
+  state.grab.forEach(x => { if (has(x.text)) out.push(['🎒 Grab', hl(x.text)]); });
+  if (!out.length) return empty('No matches.');
+  return `<div class="muted small" style="margin:0 4px 8px">${out.length} result${out.length > 1 ? 's' : ''}</div>` + card(out.slice(0, 80).map(([h, b]) => `<div class="row"><div class="grow"><div class="sub" style="margin:0 0 2px">${esc(h)}</div><div>${b}</div></div></div>`).join(''));
+}
+function vBackup() {
+  const d = state.lastBackup;
+  return `${backMore()}<h1>Backup</h1>
+  ${card(`<div>${d ? `Last backup: <b>${relDay(atDay(d))}</b> at ${clock(d)}` : '<b>No backup yet.</b>'}</div>
+    <div class="muted small" style="margin-top:6px">Saves one file with everything, including a full log of every action you’ve taken (${state.log.length} entries so far). Save it to the same folder in Files each time and choose <b>Replace</b>, so you always have one up-to-date copy.</div>
+    <div class="btns"><button class="primary" data-act="backup">Save backup</button><button data-act="restore">Restore</button></div>`)}
+  <div class="muted small" style="padding:0 4px">Deleting the Recall icon from your Home Screen deletes its data, so back up first if you ever do that.</div>`;
+}
+function vXPGuide() {
+  return `${backMore()}<h1>How XP works</h1>${card(`<div class="small pre" style="line-height:1.6"><b style="color:var(--memory)">Memory</b>: morning recall +20 · quiz answer +4 (+3 if you remembered) · flashcard +2 (up to 40/day)
+<b style="color:var(--mind)">Mind</b>: brain game +10 (first 5 a day) · today’s pick +5 bonus
+<b style="color:var(--discipline)">Discipline</b>: task +5 (★ +10) · grab item +3 · sorting the brain dump +2 · logging a spot +2
+<b style="color:var(--reflection)">Reflection</b>: evening log +20 (+5 per moment past 3) · note +5 (3/day) · check-in +5 · weekly review +30
+
+All 5 daily quests: +10 to every stat
+Weekly challenge: +50 to its stat
+
+Streak: one missed day is fine. Two in a row resets it.</div>`)}`;
+}
+function vTesting() {
+  return `${backMore()}<h1>Testing</h1>
+    ${card(`<b>Load sample data</b><div class="muted small" style="margin:4px 0 10px">Fills the app with 3 weeks of made-up logs, people, cards, check-ins and scores so you can try quizzes, charts and patterns right away. It replaces whatever is in the app now.</div><button data-act="loadSample" style="width:100%">Load sample data</button>`)}
+    ${card(`<b>Erase everything</b><div class="muted small" style="margin:4px 0 10px">Wipes the app clean. Do this after testing, before you start for real.</div><button class="danger" data-act="eraseAll" style="width:100%">Erase everything</button>`)}`;
+}
+
+/* =====================================================================
+   SAMPLE DATA
+   ===================================================================== */
+function sampleState() {
+  const s = defaultState(), t = dkey();
+  s.sample = true;
+  const M = [
+    ['Ran a new 20A circuit for a garage outlet', 'Panel was a 1978 Federal Pacific'],
+    ['Mike showed me a trick for pulling wire through old walls', 'He used a fish tape and a magnet'],
+    ['Lunch at the deli on Route 9', 'Turkey club, way too much mayo'],
+    ['Fire company drill night', 'Practiced throwing the 24-foot ladder'],
+    ['Watched the Eagles game', 'Hurts ran in a 3rd-quarter TD'],
+    ['Fixed the squeak on the truck door', 'WD-40 on the hinge'],
+    ['Gym: bench and rows', 'Hit 245 for 5'],
+    ['Customer had a golden retriever named Bo', 'Kept stealing my gloves'],
+    ['Swapped a bad GFCI in a bathroom', 'Tripped every time the hair dryer ran'],
+    ['Rainy morning, traffic on the parkway', 'Took 50 minutes to get to the job'],
+    ['Called Dad about his website', 'Wants new photos on the homepage'],
+    ['Meal-prepped chicken and rice', 'Made 6 containers'],
+    ['Walked on the beach after work', 'Saw a guy surf-fishing, caught a bluefish'],
+    ['Inspector came by the Smith job', 'Dave, drives a red F-150'],
+    ['Installed recessed lights in a basement', '8 cans, 4-inch wafers'],
+    ['Pizza night', 'Pepperoni and banana peppers'],
+    ['Cleaned out the truck bed', 'Found my missing 9-in-1 screwdriver'],
+    ['Studied for the aptitude test', 'Algebra section, about 30 problems'],
+    ['Helped a neighbor jump his Jeep', 'Rico, two doors down'],
+    ['Long day pulling wire in an attic', 'It was 95 degrees up there'],
+  ];
+  for (let i = 21; i >= 1; i--) {
+    const k = addDays(t, -i);
+    if (i === 9 || i === 15) continue;
+    const ms = shuffle(M).slice(0, R(3, 4)).map(([text, detail]) => ({ text, detail }));
+    const j = s.journal[k] = {};
+    j.evening = { moments: ms, savedAt: parseKey(k).toISOString() };
+    const prev = s.journal[addDays(k, -1)];
+    if (prev && prev.evening && Math.random() < 0.75) j.morning = { text: prev.evening.moments.slice(0, 2).map(m => m.text.split(' ').slice(0, 5).join(' ')).join('. ') + '.', savedAt: parseKey(k).toISOString() };
+    const sleep = [5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5][R(0, 7)], meds = Math.random() < 0.8;
+    s.checkins[k] = { sleep, meds, focus: Math.max(1, Math.min(5, Math.round((sleep - 4) / 1.1 + (meds ? 1 : -0.5) + (Math.random() - 0.5)))), mood: R(2, 5), at: parseKey(k).toISOString() };
+    const qn = R(0, 5);
+    for (let q = 0; q < qn; q++) s.quiz.history.push({ at: new Date(parseKey(k).getTime() + 8 * 3600e3).toISOString(), date: null, type: 'recall', src: 'journal', score: Math.min(1, Math.max(0, sleep >= 7 ? pick1([1, 1, 0.5, 1, 0.5]) : pick1([0.5, 0, 1, 0.5, 0]))) });
+    if (Math.random() < 0.7) { const g = pick1(GAME_ORDER); const sc = { grid: R(4, 9), math: R(8, 22), words: R(4, 12), reaction: R(240, 420), pattern: R(5, 14) }[g]; (s.games[g] = s.games[g] || []).push({ at: new Date(parseKey(k).getTime() + 12 * 3600e3).toISOString(), score: sc }); }
+  }
+  s.people = [
+    ['Mike', 'Journeyman on the crew', 'Always has sunflower seeds, from Toms River'],
+    ['Dave', 'Inspector on the Smith job', 'Drives a red F-150, very strict about box fill'],
+    ['Rico', 'Neighbor two doors down', 'Restores old Jeeps, has a husky named Luna'],
+    ['Tom', 'Fire company captain', 'Ran the ladder drill, ex-Marine'],
+    ['Sarah', 'Dispatcher at the shop', 'Has a golden retriever named Bo, loves the Phillies'],
+  ].map(([name, context, details]) => ({ id: uid(), name, context, details, createdAt: new Date().toISOString() }));
+  s.cards = [
+    ['Ohm’s law', 'V = I × R (volts = amps × ohms)'], ['Power formula', 'W = V × A'], ['Copper wire for a 15A circuit', '14 AWG'],
+    ['Copper wire for a 20A circuit', '12 AWG'], ['Copper wire for a 30A circuit', '10 AWG'], ['White wire is usually…', 'Neutral (grounded conductor)'],
+    ['Green or bare wire is…', 'Equipment ground'], ['What does an AFCI protect against?', 'Arc faults (fire risk)'],
+  ].map(([front, back], i) => ({ id: uid(), front, back, deck: 'Electrical', due: addDays(t, i < 5 ? 0 : 3), interval: i < 5 ? 0 : 3, ease: 2.5, reps: i < 5 ? 0 : 2, createdAt: new Date().toISOString() }));
+  s.places = [
+    { id: uid(), thing: 'Truck', where: 'ShopRite lot, back row by the cart return', at: new Date(Date.now() - 40 * 60e3).toISOString(), found: false },
+    { id: uid(), thing: 'Spare house key', where: 'Magnet box under the grill', at: new Date(Date.now() - 5 * 86400e3).toISOString(), found: false },
+  ];
+  const mk = (title, date, o = {}) => Object.assign({ id: uid(), title, kind: 'task', date, time: '', important: false, notes: '', repeat: 'none', done: false, createdAt: new Date().toISOString() }, o);
+  s.items = [
+    mk('Pick up wire nuts and 12/2 Romex', t),
+    mk('Call about the truck inspection', addDays(t, 1), { time: '09:00' }),
+    mk('Drill night', addDays(t, 2), { kind: 'event', time: '19:00', repeat: 'weekly' }),
+    mk('Union aptitude test', addDays(t, 52), { kind: 'event', important: true, time: '08:00', notes: 'Bring ID, #2 pencils, calculator rules?' }),
+    mk('Renew registration', addDays(t, 24), { important: true }),
+    mk('Pay phone bill', addDays(t, -1)),
+  ];
+  s.grab = [{ id: uid(), text: 'Drill batteries off the charger', done: false, createdAt: new Date().toISOString() }];
+  s.inbox = [{ id: uid(), text: 'Look into a better headlamp', createdAt: new Date().toISOString() }];
+  const w1 = weekKey(addDays(t, -7)), w2 = weekKey(addDays(t, -14));
+  s.weekly[w1] = { best: 'Ladder drill, finally fixed the truck door, beach walk', rose: 'Nailed the ladder throw at drill', thorn: 'Rained all week, lost a day of work', bud: 'Union test prep', savedAt: parseKey(addDays(w1, 6)).toISOString() };
+  s.weekly[w2] = { best: 'Basement lights job, pizza night', rose: 'Customer tipped the crew $100', thorn: 'Attic in 95 degrees', savedAt: parseKey(addDays(w2, 6)).toISOString() };
+  s.xp = { memory: 240, mind: 170, discipline: 190, reflection: 280 };
+  s.log.push({ at: new Date().toISOString(), type: 'sample.load', data: null });
+  return s;
+}
+
+/* =====================================================================
+   ACTIONS
+   ===================================================================== */
+const findItem = id => state.items.find(i => i.id === id);
+const actions = {
+  tab: el => go(el.dataset.t),
+  train: el => { stopGame(); ui.tab = 'train'; ui.train = el.dataset.v; ui.game = null; ui.cards = null; render(); window.scrollTo(0, 0); },
+  more: el => { ui.tab = 'more'; ui.more = el.dataset.v; ui.editReview = false; render(); window.scrollTo(0, 0); },
+  open: el => ({
+    checkin: () => checkinSheet(),
+    challenge: () => openSheet(`<h3>Weekly challenge</h3>${challengeCard()}<button class="ghost" data-act="closeSheet">Close</button>`),
+    upcoming: () => go('planner'), dump: () => go('inbox'), cards: () => go('train', 'cards'),
+    review: () => go('more', 'review'), backup: () => go('more', 'backup'),
+  })[el.dataset.v](),
+  hnext: () => { const sc = document.getElementById('upScroll'); if (sc) sc.scrollBy({ left: 156, behavior: 'smooth' }); },
+  quest: el => ({ morning: () => goJournal('morning'), evening: () => goJournal('evening'), quiz: () => go('train', 'quiz'), game: () => go('train', 'games'), task: () => go('planner') })[el.dataset.v](),
+  jtab: el => { ui.jtab = el.dataset.v; ui.editMorning = ui.editEvening = false; render(); },
+  newItem: () => openItem(null, {}),
+  newItemDate: el => openItem(null, { date: el.dataset.v }),
+  editItem: el => openItem(el.dataset.id),
+  closeSheet: () => closeSheet(),
+  sheetBg: (el, e) => { if (e.target.id === 'sheetWrap') closeSheet(); },
+  choice: el => { const r = choiceResolve; choiceResolve = null; document.getElementById('sheetWrap').classList.remove('open'); if (r) r(el.dataset.v); },
+  toggleDone: () => { ui.showDone = !ui.showDone; render(); },
+  async toggleItem(el) {
+    const it = findItem(el.dataset.id); if (!it) return;
+    it.done = !it.done; it.doneAt = it.done ? new Date().toISOString() : null;
+    log(it.done ? 'item.done' : 'item.undone', { id: it.id, title: it.title });
+    if (it.done && !it.xpAwarded) { it.xpAwarded = true; addXP('discipline', it.important ? 10 : 5, 'task done'); }
+    if (it.done) spawnNext(it);
+    await commit();
+  },
+  async delItem(el) {
+    const it = findItem(el.dataset.id); if (!it) return;
+    let v;
+    if (it.repeat && it.repeat !== 'none') v = await askChoice(`Delete "${it.title}"?`, 'This item repeats.', [{ v: 'one', label: 'Just this one' }, { v: 'all', label: 'This one and stop repeating', cls: 'danger' }]);
+    else v = (await askConfirm(`Delete "${it.title}"?`, '', 'Delete', true)) ? 'one' : null;
+    if (!v) return;
+    const sid = it.seriesId || it.id;
+    if (v === 'all') state.items.forEach(x => { if ((x.seriesId || x.id) === sid) x.repeat = 'none'; });
+    else if (it.repeat && it.repeat !== 'none') { state.skips[sid + '|' + it.date] = 1; spawnNext(it); }
+    state.items = state.items.filter(i => i !== it); log('item.delete', { id: it.id, title: it.title });
+    await commit();
+  },
+  ics: el => { const it = findItem(el.dataset.id); if (it) addToCalendar(it); },
+  async toggleGrab(el) {
+    const g = state.grab.find(x => x.id === el.dataset.id); if (!g) return;
+    g.done = !g.done; log(g.done ? 'grab.done' : 'grab.undone', { text: g.text });
+    if (g.done && !g.xpAwarded) { g.xpAwarded = true; addXP('discipline', 3, 'grabbed'); }
+    await commit();
+  },
+  async delGrab(el) { const g = state.grab.find(x => x.id === el.dataset.id); state.grab = state.grab.filter(x => x !== g); log('grab.delete', { text: g && g.text }); await commit(); },
+  async clearGrab() { state.grab = state.grab.filter(g => !g.done); log('grab.clear'); await commit(); },
+  editMorning: () => { ui.editMorning = true; render(); },
+  editEvening: () => { ui.editEvening = true; render(); },
+  editCheckin: () => { ui.editCheckin = true; render(); },
+  editReview: () => { ui.editReview = true; render(); },
+  async claim() {
+    const wk = weekKey(dkey()), ch = challengeFor(wk);
+    if (state.challenges[wk] || ch.count(wk) < ch.goal) return;
+    closeSheet(); state.challenges[wk] = new Date().toISOString(); addXP(ch.stat, 50, 'weekly challenge'); toast('🏅 Challenge complete! +50 ' + statOf(ch.stat).name, 2400);
+    await commit();
+  },
+  inTask: el => { const x = state.inbox.find(i => i.id === el.dataset.id); if (x) openItem(null, { title: x.text, date: '', inboxId: x.id }); },
+  async inGrab(el) {
+    const x = state.inbox.find(i => i.id === el.dataset.id); if (!x) return;
+    state.grab.push({ id: uid(), text: x.text, done: false, createdAt: new Date().toISOString() });
+    sorted(x, 'grab'); await commit();
+  },
+  async inNote(el) {
+    const x = state.inbox.find(i => i.id === el.dataset.id); if (!x) return;
+    const j = jday(dkey()); (j.notes = j.notes || []).push({ id: uid(), text: x.text, at: new Date().toISOString() });
+    sorted(x, 'note'); await commit();
+  },
+  inCard: el => {
+    const x = state.inbox.find(i => i.id === el.dataset.id); if (!x) return;
+    cardSheet(null); const f = document.querySelector('#sheet textarea[name=front]'); if (f) f.value = x.text;
+    const form = document.querySelector('#sheet form'); form.insertAdjacentHTML('afterbegin', `<input type="hidden" name="inboxId" value="${esc(x.id)}">`);
+  },
+  async inDel(el) { const x = state.inbox.find(i => i.id === el.dataset.id); if (!x) return; state.inbox = state.inbox.filter(i => i !== x); log('inbox.delete', { text: x.text }); await commit(); },
+  backup: () => backup(),
+  restore: () => document.getElementById('restoreInput').click(),
+  eraseAll: () => openSheet(`<form data-form="erase"><h3>Erase everything?</h3><div class="muted" style="margin-bottom:10px">This deletes everything in Recall on this device. Back up first if you want to keep anything. Type <b>ERASE</b> to confirm.</div>
+    <input name="c" autocomplete="off" autocapitalize="characters"><div class="btns"><button class="danger">Erase</button></div><button type="button" class="ghost" data-act="closeSheet">Cancel</button></form>`),
+  async loadSample() {
+    if (!(await askConfirm('Load sample data?', 'This replaces everything in the app with 3 weeks of made-up data for testing.', 'Load sample data'))) return;
+    state = sampleState(); ui.quiz = null; await commit(); toast('🧪 Sample data loaded'); go('today');
+  },
+  // quiz
+  quizStart: () => {
+    const qs = buildQuiz();
+    if (!qs.length) return toast('Not enough logs for a quiz yet', 2000);
+    ui.quiz = { qs, i: 0, results: [], phase: 'ask' }; render(); window.scrollTo(0, 0);
+    setTimeout(() => { const a = document.querySelector('form[data-form=quizAns] textarea'); if (a) a.focus(); }, 60);
+  },
+  quizExit: () => { ui.quiz = null; render(); },
+  quizBlank: () => quizAnswer(''),
+  quizPick: el => { const Q = ui.quiz; Q.cur = { picked: Number(el.dataset.v) }; Q.phase = 'reveal'; render(); },
+  async quizGrade(el) {
+    const Q = ui.quiz, q = Q.qs[Q.i], v = Number(el.dataset.v);
+    state.quiz.history.push({ at: new Date().toISOString(), date: q.date || null, type: q.type, src: q.src || 'journal', score: v });
+    log('quiz.answer', { prompt: q.prompt, score: v });
+    addXP('memory', 4 + (v >= 0.5 ? 3 : 0), 'quiz');
+    Q.results.push(v); Q.i++; Q.phase = 'ask'; Q.cur = null;
+    if (Q.i >= Q.qs.length) { Q.done = true; if (Q.results.length >= 3 && Q.results.every(r => r === 1)) state.quiz.perfect++; log('quiz.session', { n: Q.results.length, avg: mean(Q.results) }); }
+    await commit(); window.scrollTo(0, 0);
+    setTimeout(() => { const a = document.querySelector('form[data-form=quizAns] textarea'); if (a) a.focus(); }, 60);
+  },
+  // flashcards
+  cardEdit: el => cardSheet(el.dataset.v || null),
+  async cardDel(el) {
+    if (!(await askConfirm('Delete this card?', '', 'Delete', true))) return;
+    state.cards = state.cards.filter(c => c.id !== el.dataset.v); log('card.delete'); await commit();
+  },
+  cardSaveAnother: () => { const f = document.querySelector('#sheet form'); f.dataset.another = '1'; f.requestSubmit ? f.requestSubmit() : forms.card(f); },
+  cardsReview: el => { const t = dkey(), d = el.dataset.v; ui.cards = { queue: shuffle(state.cards.filter(c => c.due <= t && (!d || (c.deck || 'General') === d)).map(c => c.id)), show: false, n: 0, again: {} }; render(); window.scrollTo(0, 0); },
+  cardShow: () => { ui.cards.show = true; render(); },
+  cardsExit: () => { ui.cards = null; render(); },
+  async rate(el) {
+    const C = ui.cards, id = C.queue.shift(), c = state.cards.find(x => x.id === id), r = Number(el.dataset.v);
+    if (!c) { render(); return; }
+    rateCard(c, r); C.n++; log('card.review', { r });
+    if (r === 0 && !C.again[id]) { C.again[id] = 1; C.queue.push(id); }
+    const d = dly(); d.cardXP = d.cardXP || 0;
+    if (d.cardXP < 40) { d.cardXP += 2; addXP('memory', 2, 'flashcard'); }
+    C.show = false; await commit();
+  },
+  // people & places
+  personEdit: el => personSheet(el.dataset.v || null),
+  async personDel(el) {
+    if (!(await askConfirm('Delete this person?', '', 'Delete', true))) return;
+    state.people = state.people.filter(p => p.id !== el.dataset.v); log('person.delete'); await commit();
+  },
+  async placeFound(el) { const p = state.places.find(x => x.id === el.dataset.v); if (!p) return; p.found = true; p.foundAt = new Date().toISOString(); log('place.found', { thing: p.thing }); await commit(); },
+  async placeDel(el) { state.places = state.places.filter(x => x.id !== el.dataset.v); log('place.delete'); await commit(); },
+  toggleFound: () => { ui.showFound = !ui.showFound; render(); },
+  // games
+  gameOpen: el => { ui.game = { k: el.dataset.v, phase: 'intro' }; render(); window.scrollTo(0, 0); },
+  gamesHome: () => { stopGame(); ui.game = null; render(); window.scrollTo(0, 0); },
+  gameStart: () => startGame(ui.game.k),
+  gcell: el => gridTap(Number(el.dataset.v)),
+  sprintSkip: () => { if (!G) return; const fb = document.getElementById('gfb'); if (fb) { fb.className = 'small muted'; fb.textContent = `It was ${String(G.cur.a).toUpperCase()}`; } nextProblem(); },
+};
+function sorted(x, where) {
+  state.inbox = state.inbox.filter(i => i !== x);
+  log('inbox.sort', { text: x.text, to: where });
+  addXP('discipline', 2, 'sorted brain dump');
+}
+function nextProblem() {
+  let c, g = 0;
+  do { c = G.gen(); } while (G.seen.has(c.q) && g++ < 20);
+  G.seen.add(c.q); G.cur = c;
+  const p = document.getElementById('gprob'); if (p) p.textContent = c.q;
+  const i = document.getElementById('gans'); if (i) { i.value = ''; i.focus(); }
+}
+
+/* =====================================================================
+   FORMS
+   ===================================================================== */
+const forms = {
+  async item(f) {
+    const fd = new FormData(f), id = fd.get('id');
+    const data = { title: fd.get('title').trim(), kind: fd.get('kind') || 'task', date: fd.get('date') || '', time: fd.get('time') || '', important: !!fd.get('important'), notes: fd.get('notes').trim(), repeat: fd.get('repeat') || 'none' };
+    if (!data.title) return;
+    if (data.repeat !== 'none' && !data.date) data.date = dkey();
+    if (id) { Object.assign(findItem(id), data); log('item.edit', { id, ...data }); }
+    else {
+      const it = Object.assign({ id: uid(), done: false, createdAt: new Date().toISOString() }, data);
+      state.items.push(it); log('item.add', it);
+      const inId = fd.get('inboxId');
+      if (inId) { const x = state.inbox.find(i => i.id === inId); if (x) sorted(x, 'planner'); }
+    }
+    closeSheet(); await commit();
+  },
+  async grab(f) {
+    const text = new FormData(f).get('text').trim(); if (!text) return;
+    state.grab.push({ id: uid(), text, done: false, createdAt: new Date().toISOString() });
+    log('grab.add', { text }); await commit();
+    const inp = document.querySelector('form[data-form=grab] input'); if (inp) inp.focus();
+  },
+  async inbox(f) {
+    const text = new FormData(f).get('text').trim(); if (!text) return;
+    state.inbox.push({ id: uid(), text, createdAt: new Date().toISOString() });
+    log('inbox.add', { text }); toast('Dumped ⇣'); await commit();
+    const inp = document.querySelector('form[data-form=inbox] input'); if (inp) inp.focus();
+  },
+  async morning(f) {
+    const text = new FormData(f).get('text').trim(); if (!text) return toast('Write something first');
+    const j = jday(dkey()), first = !j.morning;
+    j.morning = { text, savedAt: new Date().toISOString() };
+    log('journal.morning', { text });
+    if (first) addXP('memory', 20, 'morning recall');
+    ui.editMorning = false; await commit(); window.scrollTo(0, 0);
+  },
+  async evening(f) {
+    const fd = new FormData(f), moments = [];
+    for (let i = 0; i < 5; i++) { const t = (fd.get('m' + i) || '').trim(), d = (fd.get('d' + i) || '').trim(); if (t) moments.push({ text: t, detail: d }); }
+    if (!moments.length) return toast('Add at least one moment');
+    const j = jday(dkey()), first = !j.evening;
+    j.evening = { moments, savedAt: new Date().toISOString() };
+    log('journal.evening', { moments });
+    if (first) addXP('reflection', 20 + Math.max(0, moments.length - 3) * 5, 'evening log');
+    ui.editEvening = false; await commit(); window.scrollTo(0, 0);
+  },
+  async note(f) {
+    const text = new FormData(f).get('text').trim(); if (!text) return;
+    const j = jday(dkey()); j.notes = j.notes || [];
+    j.notes.push({ id: uid(), text, at: new Date().toISOString() });
+    log('journal.note', { text });
+    j.noteXP = j.noteXP || 0;
+    if (j.noteXP < 3) { j.noteXP++; addXP('reflection', 5, 'note'); }
+    await commit();
+  },
+  async checkin(f) {
+    const fd = new FormData(f), k = dkey(), first = !state.checkins[k];
+    const sleep = fd.get('sleep');
+    state.checkins[k] = { sleep: sleep === '' ? null : Number(sleep), meds: fd.get('meds') === '1', focus: Number(fd.get('focus')) || null, mood: Number(fd.get('mood')) || null, at: new Date().toISOString() };
+    log('checkin', state.checkins[k]);
+    if (first) addXP('reflection', 5, 'check-in');
+    ui.editCheckin = false; closeSheet(); await commit();
+  },
+  async review(f) {
+    const fd = new FormData(f), wk = weekKey(dkey()), first = !(state.weekly[wk] && state.weekly[wk].savedAt);
+    const w = { best: fd.get('best').trim(), rose: fd.get('rose').trim(), thorn: fd.get('thorn').trim(), bud: fd.get('bud').trim(), savedAt: new Date().toISOString() };
+    if (!w.best && !w.rose && !w.thorn) return toast('Fill in at least your rose or thorn');
+    state.weekly[wk] = w; log('weekly.review', w);
+    if (first) addXP('reflection', 30, 'weekly review');
+    ui.editReview = false; await commit(); window.scrollTo(0, 0);
+  },
+  quizAns(f) { quizAnswer(new FormData(f).get('a').trim()); },
+  async card(f) {
+    const fd = new FormData(f), id = fd.get('id');
+    const data = { front: fd.get('front').trim(), back: fd.get('back').trim(), deck: fd.get('deck').trim() || 'General' };
+    if (!data.front || !data.back) return;
+    if (id) { Object.assign(state.cards.find(c => c.id === id), data); log('card.edit'); }
+    else {
+      state.cards.push(Object.assign({ id: uid(), due: dkey(), interval: 0, ease: 2.5, reps: 0, createdAt: new Date().toISOString() }, data)); log('card.add', data);
+      const inId = fd.get('inboxId'); if (inId) { const x = state.inbox.find(i => i.id === inId); if (x) sorted(x, 'card'); }
+    }
+    const again = f.dataset.another === '1';
+    if (again) { cardSheet(null); const d = document.querySelector('#sheet input[name=deck]'); if (d) d.value = data.deck; toast('Card saved'); }
+    else closeSheet();
+    await commit();
+    if (again) { const fr = document.querySelector('#sheet textarea[name=front]'); if (fr) fr.focus(); }
+  },
+  async person(f) {
+    const fd = new FormData(f), id = fd.get('id');
+    const data = { name: fd.get('name').trim(), context: fd.get('context').trim(), details: fd.get('details').trim() };
+    if (!data.name) return;
+    if (id) Object.assign(state.people.find(p => p.id === id), data);
+    else { state.people.push(Object.assign({ id: uid(), createdAt: new Date().toISOString() }, data)); addXP('memory', 3, 'person saved'); }
+    log(id ? 'person.edit' : 'person.add', data);
+    closeSheet(); await commit();
+  },
+  async place(f) {
+    const fd = new FormData(f), thing = fd.get('thing').trim(), where = fd.get('where').trim();
+    if (!thing || !where) return;
+    state.places.filter(p => !p.found && p.thing.toLowerCase() === thing.toLowerCase()).forEach(p => { p.found = true; p.foundAt = new Date().toISOString(); });
+    state.places.push({ id: uid(), thing, where, at: new Date().toISOString(), found: false });
+    log('place.add', { thing, where });
+    const d = dly(); d.placeXP = d.placeXP || 0;
+    if (d.placeXP < 5) { d.placeXP++; addXP('discipline', 2, 'spot logged'); }
+    await commit();
+  },
+  sprint() {
+    if (!G) return;
+    const i = document.getElementById('gans'), v = (i.value || '').trim().toLowerCase();
+    if (!v) return;
+    const fb = document.getElementById('gfb');
+    if (v === String(G.cur.a).toLowerCase()) { G.score++; fb.className = 'small fb-ok'; fb.textContent = '✓ Nice'; document.getElementById('gscore').textContent = G.score; nextProblem(); }
+    else if (G.k === 'words') { fb.className = 'small fb-bad'; fb.textContent = '✗ Not quite, try again or skip'; i.select(); }
+    else { fb.className = 'small fb-bad'; fb.textContent = `✗ It was ${G.cur.a}`; nextProblem(); }
+  },
+  async erase(f) {
+    if (new FormData(f).get('c').trim().toUpperCase() !== 'ERASE') return toast('Type ERASE to confirm');
+    closeSheet(); state = defaultState(); log('erase'); ui.quiz = null; ui.cards = null; await commit(); toast('Erased'); go('today');
+  },
+};
+
+/* =====================================================================
+   BACKUP / RESTORE / CALENDAR
+   ===================================================================== */
+function downloadFile(file) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+async function backup() {
+  const prev = state.lastBackup, now = new Date().toISOString();
+  state.lastBackup = now;
+  const payload = JSON.stringify({ app: 'recall', version: 2, exportedAt: now, state }, null, 1);
+  const file = new File([payload], 'recall-backup.json', { type: 'application/json' });
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file] });
+    else downloadFile(file);
+    log('backup', { at: now }); toast('💾 Backup saved'); await commit();
+  } catch (e) {
+    if (e.name === 'AbortError') { state.lastBackup = prev; return; }
+    try { downloadFile(file); log('backup', { at: now }); await commit(); } catch (_) { state.lastBackup = prev; toast('Backup failed', 2000); }
+  }
+}
+document.getElementById('restoreInput').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const obj = JSON.parse(await f.text()), s = obj.state || obj;
+    if (!s || !Array.isArray(s.items) || typeof s.journal !== 'object') throw new Error('bad');
+    if (!(await askConfirm('Restore this backup?', `From ${obj.exportedAt ? new Date(obj.exportedAt).toLocaleString() : 'this file'}. This replaces everything currently in the app.`, 'Restore'))) return;
+    state = normalize(s); log('restore', { from: obj.exportedAt || null }); await commit(); toast('✅ Restored');
+  } catch (err) { toast('That file isn’t a Recall backup', 2200); }
+});
+async function addToCalendar(it) {
+  const d = it.date.replace(/-/g, '');
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+  let when;
+  if (it.time) {
+    const [h, m] = it.time.split(':').map(Number);
+    const end = parseKey(it.date); end.setHours(h + 1, m);
+    when = `DTSTART:${d}T${pad(h)}${pad(m)}00\r\nDTEND:${dkey(end).replace(/-/g, '')}T${pad(end.getHours())}${pad(end.getMinutes())}00`;
+  } else when = `DTSTART;VALUE=DATE:${d}\r\nDTEND;VALUE=DATE:${addDays(it.date, 1).replace(/-/g, '')}`;
+  const icsEsc = s => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+  const rr = { daily: 'FREQ=DAILY', weekdays: 'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR', weekly: 'FREQ=WEEKLY', biweekly: 'FREQ=WEEKLY;INTERVAL=2', monthly: 'FREQ=MONTHLY' }[it.repeat];
+  const ics = `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Recall//EN\r\nBEGIN:VEVENT\r\nUID:${it.id}@recall\r\nDTSTAMP:${stamp}\r\n${when}\r\n${rr ? `RRULE:${rr}\r\n` : ''}SUMMARY:${icsEsc(it.title)}\r\n${it.notes ? `DESCRIPTION:${icsEsc(it.notes)}\r\n` : ''}END:VEVENT\r\nEND:VCALENDAR\r\n`;
+  const file = new File([ics], (it.title.replace(/[^\w ]+/g, '').trim().slice(0, 40) || 'event') + '.ics', { type: 'text/calendar' });
+  log('item.calendar', { id: it.id });
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file] });
+    else downloadFile(file);
+  } catch (e) { if (e.name !== 'AbortError') downloadFile(file); }
+}
+
+/* =====================================================================
+   WIRING
+   ===================================================================== */
+function afterRender() {
+  const up = document.getElementById('upScroll');
+  if (up) {
+    const nx = up.parentElement.querySelector('.hnext');
+    const chk = () => nx.classList.toggle('gone', up.scrollLeft + up.clientWidth >= up.scrollWidth - 8);
+    up.addEventListener('scroll', chk, { passive: true }); requestAnimationFrame(chk);
+  }
+  const pad = document.getElementById('pad');
+  if (pad) pad.addEventListener('pointerdown', padDown);
+  const sb = document.getElementById('searchBox');
+  if (sb) sb.addEventListener('input', () => { ui.q = sb.value; document.getElementById('searchResults').innerHTML = searchResults(ui.q); });
+  const ps = document.getElementById('pplSearch');
+  if (ps) ps.addEventListener('input', () => {
+    ui.pq = ps.value; const q = ui.pq.toLowerCase();
+    document.getElementById('pplList').innerHTML = pplList(state.people.filter(p => !q || (p.name + ' ' + (p.context || '') + ' ' + (p.details || '')).toLowerCase().includes(q)).sort((a, b) => a.name.localeCompare(b.name)));
+  });
+}
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  if (el.disabled) return;
+  const fn = actions[el.dataset.act]; if (!fn) return;
+  if (el.dataset.act === 'sheetBg' && e.target !== el) return;
+  fn(el, e);
+});
+document.addEventListener('submit', e => {
+  const f = e.target.closest('form[data-form]'); if (!f) return;
+  e.preventDefault(); const fn = forms[f.dataset.form]; if (fn) fn(f);
+});
+let lastDay = dkey();
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && dkey() !== lastDay) { lastDay = dkey(); ui.editCheckin = false; rollRepeats(); if (!G) render(); }
+});
+
+(async function init() {
+  try { const s = await dbGet('state'); if (s) state = normalize(s); else { log('created'); await save(); } } catch (e) { console.error(e); }
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
+  try { if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
+  rollRepeats();
+  render();
+})();
+</script>
+</body>
+</html>
